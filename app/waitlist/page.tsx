@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Dela_Gothic_One, Work_Sans } from "next/font/google";
 import Splash from "@/components/Splash";
@@ -19,6 +19,21 @@ function Form() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [done, setDone] = useState(false);
+  const cardRef = useRef<HTMLElement>(null);
+  const [showHint, setShowHint] = useState(true);
+
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setShowHint(!e.isIntersecting), { threshold: 0.12 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  function jump() {
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    cardRef.current?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -57,7 +72,7 @@ function Form() {
         </div>
       </div>
 
-      <section className="dpw-card">
+      <section className="dpw-card" ref={cardRef}>
         {done ? (
           <>
             <h2>You&rsquo;re on the list.</h2>
@@ -110,6 +125,18 @@ function Form() {
           </>
         )}
       </section>
+      <button
+        type="button"
+        className={`dpw-down${showHint ? "" : " is-hidden"}`}
+        onClick={jump}
+        tabIndex={showHint ? 0 : -1}
+        aria-label="Scroll to the signup form"
+      >
+        <span>Join the list</span>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
     </main>
   );
 }
