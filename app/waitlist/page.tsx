@@ -4,6 +4,8 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Dela_Gothic_One, Work_Sans } from "next/font/google";
 import Splash from "@/components/Splash";
+import Countdown from "@/components/Countdown";
+import { LAUNCH_AT } from "@/lib/launch";
 import "./waitlist.css";
 
 // same two fonts as the illustration
@@ -58,6 +60,8 @@ function Form() {
 
   return (
     <main className={`dpw ${dela.variable} ${work.variable}`}>
+      <Countdown until={LAUNCH_AT} label="Marketplace opens in" className="dp-cd--top" />
+
       <header className="dpw-top">
         <h1>Sell on Despariat first.</h1>
         <p>

@@ -1,15 +1,37 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { GATE_COOKIE, accessToken, gateOff } from "./lib/gate-core";
 
 const GUARDED = ["/dashboard", "/listings/new", "/verify", "/onboarding", "/admin"];
 
 // Pages a user with no school must still be able to reach
 const SCHOOL_EXEMPT = ["/onboarding", "/login", "/signup", "/auth", "/api", "/terms", "/privacy", "/logout"];
 
+// Reachable by everyone while the site is locked ("/" shows the coming-soon page)
+const GATE_OPEN = ["/waitlist", "/api/waitlist", "/api/gate", "/api/pay/webhook", "/terms", "/privacy"];
+
 const matches = (path: string, list: string[]) =>
   list.some((p) => path === p || path.startsWith(p + "/"));
 
 export async function proxy(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+
+  // 0. Pre-launch lock
+  if (!gateOff()) {
+    const token = request.cookies.get(GATE_COOKIE)?.value;
+    const unlocked = !!token && token === (await accessToken());
+    if (!unlocked) {
+      if (path === "/" || matches(path, GATE_OPEN)) return NextResponse.next();
+      if (path.startsWith("/api/")) {
+        return NextResponse.json({ error: "Not available yet." }, { status: 403 });
+      }
+      const url = request.nextUrl.clone();
+      url.pathname = "/";
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -31,7 +53,6 @@ export async function proxy(request: NextRequest) {
 
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
-  const path = request.nextUrl.pathname;
 
   // 1. Signed-out users can't open guarded pages
   if (!claims && matches(path, GUARDED)) {

@@ -1,0 +1,109 @@
+.dpc {
+  --ink: var(--dp-fg, #111);
+  --paper: var(--dp-bg, #fff);
+  --mut: var(--dp-mut, #666);
+  --yellow: #ffd21f;
+  min-height: 80svh;
+  display: flex;
+  flex-direction: column;
+  padding: 32px 16px 24px;
+  text-align: center;
+  font-family: var(--font-work), system-ui, sans-serif;
+  color: var(--ink);
+}
+
+.dpc-body {
+  margin: auto;
+  width: 100%;
+  max-width: 760px;
+  display: grid;
+  gap: 24px;
+  justify-items: center;
+}
+
+.dpc-tag {
+  padding: 6px 14px;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: var(--yellow);
+  color: #111;
+  font-weight: 800;
+  font-size: .8rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+}
+
+.dpc h1 {
+  margin: 0;
+  font-family: var(--font-dela), Impact, system-ui, sans-serif;
+  font-weight: 400;
+  font-size: clamp(2.4rem, 10vw, 5.2rem);
+  line-height: .98;
+  text-wrap: balance;
+}
+
+.dpc-sub {
+  margin: 0;
+  max-width: 48ch;
+  font-size: clamp(1rem, 2.6vw, 1.15rem);
+  line-height: 1.5;
+  color: var(--mut);
+}
+
+.dpc-go {
+  display: inline-block;
+  padding: 16px 22px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: var(--yellow);
+  color: #111;
+  font-family: var(--font-dela), Impact, system-ui, sans-serif;
+  font-size: 1.05rem;
+  text-decoration: none;
+  box-shadow: 5px 5px 0 var(--ink);
+  transition: transform .12s, box-shadow .12s;
+}
+.dpc-go:hover { transform: translate(2px, 2px); box-shadow: 3px 3px 0 var(--ink); }
+.dpc-go:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+.dpc-foot { margin-top: 40px; font-size: .9rem; color: var(--mut); }
+
+.dpc-link {
+  background: none;
+  border: 0;
+  padding: 6px;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.dpc-code { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.dpc-code input {
+  width: 160px;
+  padding: 10px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  font: inherit;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+  letter-spacing: .2em;
+}
+.dpc-code button {
+  padding: 10px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--yellow);
+  color: #111;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.dpc-code button:disabled { opacity: .6; cursor: default; }
+.dpc-err { flex-basis: 100%; margin: 0; color: #e5484d; font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dpc-go { transition: none; }
+}

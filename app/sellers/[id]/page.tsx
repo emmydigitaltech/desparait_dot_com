@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { LISTING_SELECT, type Listing } from "@/lib/types";
 import ListingGrid from "@/components/ListingGrid";
 import VerifiedBadge from "@/components/VerifiedBadge";
+import FoundingBadge from "@/components/FoundingBadge";
 
 async function Seller({ params }: { params: Promise<{ id: string }> }) {
   await connection();
@@ -14,7 +15,7 @@ async function Seller({ params }: { params: Promise<{ id: string }> }) {
 
   const { data: p } = await supabase
     .from("profiles")
-    .select("full_name, avatar_url, campus, school_id, is_verified")
+    .select("full_name, avatar_url, campus, school_id, is_verified, is_founding_seller")
     .eq("id", id)
     .maybeSingle();
   if (!p) notFound();
@@ -35,7 +36,7 @@ async function Seller({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <main className="dp-main">
-      <Link href="/browse" className="dp-link">â† Back to browse</Link>
+      <Link href="/browse" className="dp-link">← Back to browse</Link>
 
       <div
         className="dp-panel"
@@ -72,13 +73,15 @@ async function Seller({ params }: { params: Promise<{ id: string }> }) {
               display: "inline-flex",
               alignItems: "center",
               gap: 6,
+              flexWrap: "wrap",
             }}
           >
             {name}
             {p.is_verified && <VerifiedBadge size={18} />}
+            {p.is_founding_seller && <FoundingBadge />}
           </h1>
           <p className="dp-mut" style={{ marginTop: 4, fontSize: 14 }}>
-            {[school?.name, p.campus].filter(Boolean).join(" Â· ")}
+            {[school?.name, p.campus].filter(Boolean).join(" · ")}
           </p>
         </div>
       </div>
@@ -95,7 +98,7 @@ async function Seller({ params }: { params: Promise<{ id: string }> }) {
 
 export default function Page(props: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense fallback={<p className="p-6">Loadingâ€¦</p>}>
+    <Suspense fallback={<p className="p-6">Loading…</p>}>
       <Seller params={props.params} />
     </Suspense>
   );

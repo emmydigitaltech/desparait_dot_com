@@ -13,6 +13,7 @@ export default function OnboardingPage() {
   const [schoolId, setSchoolId] = useState("");
   const [fullName, setFullName] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
+  const [matric, setMatric] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -45,6 +46,8 @@ export default function OnboardingPage() {
 
     const school = schools.find((s) => s.id === schoolId);
     if (!school) return setError("Please choose your school.");
+    const matricClean = matric.trim().toUpperCase();
+    if (!matricClean) return setError("Please enter your matric number.");
     if (
       !window.confirm(
         `Join ${school.name}? You will only see listings from this school, and you can't change it later.`
@@ -59,6 +62,19 @@ export default function OnboardingPage() {
     if (!user) {
       setSaving(false);
       return router.replace("/login?next=%2Fonboarding");
+    }
+
+    // Matric goes to the private table first so a duplicate stops the whole save.
+    const { error: mErr } = await supabase.from("profile_private").upsert({
+      user_id: user.id,
+      matric_number: matricClean,
+      updated_at: new Date().toISOString(),
+    });
+    if (mErr) {
+      setSaving(false);
+      return setError(
+        mErr.code === "23505" ? "This matric number is already registered." : mErr.message
+      );
     }
 
     const { error } = await supabase.from("profiles").upsert({
@@ -105,6 +121,19 @@ export default function OnboardingPage() {
                 </option>
               ))}
             </select>
+          </label>
+
+          <label>
+            Matric number
+            <input
+              required
+              placeholder="e.g. AFIT/CSC/21/001"
+              value={matric}
+              onChange={(e) => setMatric(e.target.value)}
+            />
+            <span className="dp-meta" style={{ fontWeight: 400 }}>
+              Private. Only you and the Despariat team can see it.
+            </span>
           </label>
 
           <label>

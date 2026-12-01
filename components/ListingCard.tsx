@@ -1,5 +1,6 @@
 import Link from "next/link";
 import VerifiedBadge from "@/components/VerifiedBadge";
+import FoundingBadge from "@/components/FoundingBadge";
 import QuickAddButton from "@/components/QuickAddButton";
 
 export type CardListing = {
@@ -13,7 +14,11 @@ export type CardListing = {
   boosted_until?: string | null;
   rating_avg?: number | null;
   rating_count?: number | null;
-  seller?: { full_name: string | null; is_verified: boolean | null } | null;
+  seller?: {
+    full_name: string | null;
+    is_verified: boolean | null;
+    is_founding_seller?: boolean | null;
+  } | null;
   school?: { name: string } | null;
 };
 
@@ -44,6 +49,8 @@ export default function ListingCard({ listing }: { listing: CardListing }) {
       ? Math.round((1 - price / original_price) * 100)
       : 0;
   const promoted = !!boosted_until && new Date(boosted_until).getTime() > Date.now();
+  const verified = !!seller?.is_verified;
+  const founding = !!seller?.is_founding_seller;
 
   return (
     <div className="dp-lc-wrap">
@@ -80,14 +87,20 @@ export default function ListingCard({ listing }: { listing: CardListing }) {
           </p>
           <p
             className="dp-lc-meta"
-            style={{ display: "flex", alignItems: "center", gap: 4, flexWrap: "nowrap" }}
+            style={{ display: "flex", alignItems: "center", gap: 4, flexWrap: "wrap" }}
           >
             {condition ? CONDITION_LABEL[condition] ?? condition : ""}
-            {seller?.is_verified && (
+            {verified && (
               <>
                 {condition ? <span>·</span> : null}
                 <VerifiedBadge size={14} />
                 <span>Verified</span>
+              </>
+            )}
+            {founding && (
+              <>
+                {condition || verified ? <span>·</span> : null}
+                <FoundingBadge compact />
               </>
             )}
           </p>

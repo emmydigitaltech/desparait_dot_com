@@ -4,12 +4,14 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { LISTING_SELECT, type Listing } from "@/lib/types";
 import { CATEGORIES } from "@/lib/categories";
+import { hasAccess } from "@/lib/gate";
 import HeroCarousel from "@/components/HeroCarousel";
 import SafetyStrip from "@/components/SafetyStrip";
 import CategoryChips from "@/components/CategoryChips";
 import ListingCard from "@/components/ListingCard";
 import ListingGrid from "@/components/ListingGrid";
-
+import ComingSoon from "@/components/ComingSoon";
+import Splash from "@/components/Splash";
 
 async function HomeListings() {
   await connection(); // must come before any Supabase call
@@ -115,7 +117,7 @@ function ListingsSkeleton() {
   );
 }
 
-export default function Home() {
+function RealHome() {
   return (
     <>
       <HeroCarousel />
@@ -143,5 +145,18 @@ export default function Home() {
         <Link href="/listings/new" className="dp-btn">Start selling</Link>
       </section>
     </>
+  );
+}
+
+async function HomeGate() {
+  if (!(await hasAccess())) return <ComingSoon />;
+  return <RealHome />;
+}
+
+export default function Home() {
+  return (
+    <Suspense fallback={<Splash />}>
+      <HomeGate />
+    </Suspense>
   );
 }

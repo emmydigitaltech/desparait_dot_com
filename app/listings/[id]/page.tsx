@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import VerifiedBadge from "@/components/VerifiedBadge";
+import FoundingBadge from "@/components/FoundingBadge";
 import LikeButton from "@/components/LikeButton";
 import SellerReviews from "@/components/SellersReviews";
 import AddToCartButton from "@/components/AddToCartButton";
@@ -30,6 +31,7 @@ type Listing = {
 type Seller = {
   full_name: string | null;
   is_verified: boolean | null;
+  is_founding_seller: boolean | null;
 };
 
 const CONDITION_LABELS: Record<string, string> = {
@@ -75,7 +77,11 @@ export default function ListingDetailPage() {
 
       const [{ data: imgs }, { data: p }] = await Promise.all([
         supabase.from("listing_images").select("url, position").eq("listing_id", id).order("position"),
-        supabase.from("profiles").select("full_name, is_verified").eq("id", l.seller_id).maybeSingle(),
+        supabase
+          .from("profiles")
+          .select("full_name, is_verified, is_founding_seller")
+          .eq("id", l.seller_id)
+          .maybeSingle(),
       ]);
 
       const urls = (imgs ?? []).map((i) => i.url);
@@ -167,10 +173,11 @@ export default function ListingDetailPage() {
             <Link
               href={`/sellers/${listing.seller_id}`}
               className="dp-link"
-              style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+              style={{ display: "inline-flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}
             >
               {seller?.full_name ?? "Student seller"}
               {seller?.is_verified && <VerifiedBadge size={16} />}
+              {seller?.is_founding_seller && <FoundingBadge />}
             </Link>
             <p className="dp-listing-muted" style={{ fontSize: 13, marginTop: 2 }}>
               View profile →

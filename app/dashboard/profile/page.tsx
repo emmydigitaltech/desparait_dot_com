@@ -24,6 +24,7 @@ export default function EditProfilePage() {
   const [phone, setPhone] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [campus, setCampus] = useState("");
+  const [matric, setMatric] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
@@ -34,16 +35,24 @@ export default function EditProfilePage() {
     (async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return router.replace("/");
-      const { data: p } = await supabase
-        .from("profiles")
-        .select("full_name, phone, whatsapp, campus, avatar_url")
-        .eq("id", user.id)
-        .maybeSingle();
+      const [{ data: p }, { data: priv }] = await Promise.all([
+        supabase
+          .from("profiles")
+          .select("full_name, phone, whatsapp, campus, avatar_url")
+          .eq("id", user.id)
+          .maybeSingle(),
+        supabase
+          .from("profile_private")
+          .select("matric_number")
+          .eq("user_id", user.id)
+          .maybeSingle(),
+      ]);
       setFullName(p?.full_name ?? "");
       setPhone(p?.phone ?? "");
       setWhatsapp(p?.whatsapp ?? "");
       setCampus(p?.campus ?? "");
       setAvatarUrl(p?.avatar_url ?? "");
+      setMatric(priv?.matric_number ?? "");
       setLoading(false);
     })();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -72,6 +81,25 @@ export default function EditProfilePage() {
         setBusy(false);
         return;
       }
+
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const { error: mErr } = await supabase.from("profile_private").upsert({
+          user_id: user.id,
+          matric_number: matric.trim().toUpperCase() || null,
+          updated_at: new Date().toISOString(),
+        });
+        if (mErr) {
+          setErr(
+            mErr.code === "23505"
+              ? "This matric number is already registered to another account."
+              : mErr.message
+          );
+          setBusy(false);
+          return;
+        }
+      }
+
       router.push("/dashboard");
       router.refresh();
     } catch (e: any) {
@@ -121,6 +149,17 @@ export default function EditProfilePage() {
           <label>
             Your name
             <input required value={fullName} onChange={(e) => setFullName(e.target.value)} />
+          </label>
+          <label>
+            Matric number
+            <input
+              placeholder="e.g. AFIT/CSC/21/001"
+              value={matric}
+              onChange={(e) => setMatric(e.target.value)}
+            />
+            <span className="dp-meta" style={{ fontWeight: 400 }}>
+              Private. Only you and the Despariat team can see it.
+            </span>
           </label>
           <label>
             Phone number
