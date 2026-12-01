@@ -1,11 +1,11 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import Link from "next/link";
 import { Dela_Gothic_One, Work_Sans } from "next/font/google";
 import Countdown from "../../../components/Countdown";
 import { LAUNCH_AT } from "@/lib/launch";
-import "./ComingSoon.css";
+import "@/components/ComingSoon.css";
 
 const dela = Dela_Gothic_One({ weight: "400", subsets: ["latin"], variable: "--font-dela", display: "swap" });
 const work = Work_Sans({ subsets: ["latin"], variable: "--font-work", display: "swap" });
@@ -66,7 +66,7 @@ export default function ComingSoon() {
               value={code}
               onChange={(e) => setCode(e.target.value)}
             />
-            <button disabled={busy || !code}>{busy ? "Checking…" : "Enter"}</button>
+            <button disabled={busy || !code}>{busy ? "Checkingâ€¦" : "Enter"}</button>
             {err && <p className="dpc-err" role="alert">{err}</p>}
           </form>
         )}
