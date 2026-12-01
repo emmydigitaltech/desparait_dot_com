@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { getCompletion, MIN_TO_SELL, type MissingItem } from "@/lib/completion";
 import Splash from "@/components/Splash";
+import { announceNewListing } from "@/lib/email/actions";
 
 type Category = { slug: string; label: string; emoji: string | null };
 
@@ -159,6 +160,7 @@ export default function NewListingPage() {
       // cover photo used by the browse page
       await supabase.from("listings").update({ image_url: rows[0].url }).eq("id", listing.id);
 
+      void announceNewListing(listing.id).catch(() => {});
       if (left !== null) setLeft(Math.max(0, left - 1));
       setDone(true);
       setSaving(false);
