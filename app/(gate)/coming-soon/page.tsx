@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Dela_Gothic_One, Work_Sans } from "next/font/google";
-import Countdown from "./Countdown";
+import Countdown from "../../../components/Countdown";
 import { LAUNCH_AT } from "@/lib/launch";
 import "./ComingSoon.css";
 
