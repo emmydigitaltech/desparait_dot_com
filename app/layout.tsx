@@ -1,13 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Suspense } from "react";
 import "./globals.css";
 import "./despariat.css";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import RestrictionBanner from "@/components/RestrictionBanner";
-import Splash from "@/components/Splash";
-import SiteChrome from "@/components/SiteChrome";
-import { BusyProvider, RouteWatcher } from "@/components/BusyProvider";
+import { BusyProvider } from "@/components/BusyProvider";
 
 export const metadata: Metadata = {
   title: "Despariat – Campus Marketplace",
@@ -37,25 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="dp-body">
-        <BusyProvider>
-          <Suspense fallback={<div className="dp-header-skeleton" />}>
-            <SiteChrome hideOn="/waitlist">
-              <Header />
-              <RestrictionBanner />
-            </SiteChrome>
-          </Suspense>
-          <main className="dp-main">
-            <Suspense fallback={<Splash />}>{children}</Suspense>
-          </main>
-          <Suspense fallback={null}>
-            <SiteChrome>
-              <Footer />
-            </SiteChrome>
-          </Suspense>
-          <Suspense fallback={null}>
-            <RouteWatcher />
-          </Suspense>
-        </BusyProvider>
+        <BusyProvider>{children}</BusyProvider>
       </body>
     </html>
   );

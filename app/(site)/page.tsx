@@ -4,14 +4,11 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { LISTING_SELECT, type Listing } from "@/lib/types";
 import { CATEGORIES } from "@/lib/categories";
-import { hasAccess } from "@/lib/gate";
 import HeroCarousel from "@/components/HeroCarousel";
 import SafetyStrip from "@/components/SafetyStrip";
 import CategoryChips from "@/components/CategoryChips";
 import ListingCard from "@/components/ListingCard";
 import ListingGrid from "@/components/ListingGrid";
-import ComingSoon from "@/components/ComingSoon";
-import Splash from "@/components/Splash";
 
 async function HomeListings() {
   await connection(); // must come before any Supabase call
@@ -19,14 +16,12 @@ async function HomeListings() {
   const supabase = await createClient();
 
   const [latestRes, rankRes] = await Promise.all([
-    // Browse-all grid: newest 16
     supabase
       .from("listings")
       .select(LISTING_SELECT)
       .eq("status", "active")
       .order("created_at", { ascending: false })
       .limit(16),
-    // Trending: ranked ids from the view (likes, reviews, sales)
     supabase
       .from("trending_listings")
       .select("id")
@@ -55,7 +50,7 @@ async function HomeListings() {
     .eq("status", "active")
     .gt("boosted_until", nowIso)
     .order("boosted_until", { ascending: false })
-    .limit(4); // cap so paid items don't flood the feed
+    .limit(4);
 
   const boosted = (boostedData ?? []) as unknown as Listing[];
   const boostedIds = new Set(boosted.map((b) => b.id));
@@ -64,8 +59,7 @@ async function HomeListings() {
     ...((latestRes.data ?? []) as unknown as Listing[]).filter((l) => !boostedIds.has(l.id)),
   ].slice(0, 16);
 
-  // Load the ranked listings with the normal select, then restore rank order
-  let trending: Listing[] = items.slice(0, 10); // fallback: newest 10
+  let trending: Listing[] = items.slice(0, 10);
   const rankedIds = (rankRes.data ?? []).map((r: { id: string }) => r.id);
 
   if (rankedIds.length > 0) {
@@ -117,7 +111,7 @@ function ListingsSkeleton() {
   );
 }
 
-function RealHome() {
+export default function Home() {
   return (
     <>
       <HeroCarousel />
@@ -145,18 +139,5 @@ function RealHome() {
         <Link href="/listings/new" className="dp-btn">Start selling</Link>
       </section>
     </>
-  );
-}
-
-async function HomeGate() {
-  if (!(await hasAccess())) return <ComingSoon />;
-  return <RealHome />;
-}
-
-export default function Home() {
-  return (
-    <Suspense fallback={<Splash />}>
-      <HomeGate />
-    </Suspense>
   );
 }

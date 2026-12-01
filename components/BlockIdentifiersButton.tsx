@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { blockUserIdentifiers } from "@/app/admin/blocklist/actions";
+import { blockUserIdentifiers } from "@/app/(site)/admin/blocklist/actions";
 
 export default function BlockIdentifiersButton({ userId }: { userId: string }) {
   const router = useRouter();

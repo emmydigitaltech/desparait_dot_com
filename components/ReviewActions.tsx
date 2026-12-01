@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { deleteReview, deleteReviewsBy } from "@/app/admin/reviews/actions";
+import { deleteReview, deleteReviewsBy } from "@/app/(site)/admin/reviews/actions";
 
 export default function ReviewActions({
   reviewId,

@@ -7,8 +7,8 @@ const GUARDED = ["/dashboard", "/listings/new", "/verify", "/onboarding", "/admi
 // Pages a user with no school must still be able to reach
 const SCHOOL_EXEMPT = ["/onboarding", "/login", "/signup", "/auth", "/api", "/terms", "/privacy", "/logout"];
 
-// Reachable by everyone while the site is locked ("/" shows the coming-soon page)
-const GATE_OPEN = ["/waitlist", "/api/waitlist", "/api/gate", "/api/pay/webhook", "/terms", "/privacy"];
+// Reachable by everyone while the site is locked ("/" is rewritten to /coming-soon)
+const GATE_OPEN = ["/waitlist", "/api/waitlist", "/api/gate", "/api/pay/webhook", "/terms", "/privacy", "/coming-soon"];
 
 const matches = (path: string, list: string[]) =>
   list.some((p) => path === p || path.startsWith(p + "/"));
@@ -21,7 +21,13 @@ export async function proxy(request: NextRequest) {
     const token = request.cookies.get(GATE_COOKIE)?.value;
     const unlocked = !!token && token === (await accessToken());
     if (!unlocked) {
-      if (path === "/" || matches(path, GATE_OPEN)) return NextResponse.next();
+      if (path === "/") {
+        const url = request.nextUrl.clone();
+        url.pathname = "/coming-soon";
+        url.search = "";
+        return NextResponse.rewrite(url);
+      }
+      if (matches(path, GATE_OPEN)) return NextResponse.next();
       if (path.startsWith("/api/")) {
         return NextResponse.json({ error: "Not available yet." }, { status: 403 });
       }

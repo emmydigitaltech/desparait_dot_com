@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import SignOutButton from "@/app/components/SignOutButton";
+import SignOutButton from "@/app/(site)/components/SignOutButton";
 import Avatar from "@/components/Avatar";
 
 export default function ProfileMenu({

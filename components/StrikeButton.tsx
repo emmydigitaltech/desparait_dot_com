@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { issueStrike } from "@/app/admin/strikes/actions";
+import { issueStrike } from "@/app/(site)/admin/strikes/actions";
 
 const OUTCOME: Record<string, string> = {
   warning: "Warning sent (strike 1).",
