@@ -1575,3 +1575,49 @@ main.dp-chat {
   color: #111;
   opacity: .6;
 }
+
+/* chat: fit the space under the header, composer pinned at the bottom */
+.dp-main .dp-chat {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 125px);
+  max-height: calc(100dvh - 125px);
+  min-height: 0;
+}
+.dp-main .dp-chat-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+.dp-main .dp-chat-compose {
+  flex: none;
+  position: sticky;
+  bottom: 0;
+  background: var(--dp-bg);
+}
+
+@media (max-width: 640px) {
+  .dp-main .dp-chat {
+    height: calc(100dvh - 175px);
+    max-height: calc(100dvh - 175px);
+  }
+}
+
+.dp-wl, .dp-wl-admin { max-width: 520px; margin: 32px auto; padding: 0 16px; }
+.dp-wl-admin { max-width: 760px; }
+.dp-wl h1 { margin: 0 0 6px; }
+.dp-wl-form { display: grid; gap: 10px; margin-top: 16px; }
+.dp-wl-form :is(input, select) {
+  padding: 12px 14px; border: 1px solid var(--dp-line); border-radius: 10px;
+  font: inherit; background: var(--dp-bg); color: var(--dp-fg); width: 100%;
+}
+.dp-wl-row {
+  display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 12px 0; border-bottom: 1px solid var(--dp-line);
+}
+.dp-wl-status { display: flex; gap: 6px; flex-wrap: wrap; align-items: flex-start; }
+.dp-wl-status button {
+  padding: 4px 10px; border: 1px solid var(--dp-line); border-radius: 999px;
+  background: transparent; color: var(--dp-fg); font-size: 12px; cursor: pointer;
+}
+.dp-wl-status button.on { background: var(--dp-fg); color: var(--dp-bg); }
