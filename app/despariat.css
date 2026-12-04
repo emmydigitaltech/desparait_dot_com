@@ -1666,3 +1666,29 @@ main.dp-chat {
     box-shadow: none;
   }
 }
+
+/* ---------- header: small phones, v3 (even spacing) ---------- */
+@media (max-width: 480px) {
+  .dp-top .dp-actions {
+    justify-content: flex-start;
+    gap: 10px;
+    margin-left: 6px;
+  }
+  .dp-top .dp-actions > * { flex: none; }
+  .dp-top .dp-theme-btn { width: 36px; height: 36px; }
+  .dp-top .dp-cart-link { padding: 4px 4px; }
+
+  /* tighten the avatar + arrow and the bell so they sit with the rest */
+  .dp-top .dp-avatar-btn { padding: 2px 4px 2px 2px; gap: 3px; }
+  .dp-top .dp-menu { display: flex; align-items: center; gap: 6px; }
+}
+
+/* ---------- header: small phones, v4 (icons spread across the row) ---------- */
+@media (max-width: 480px) {
+  .dp-top .dp-actions {
+    justify-content: space-evenly;
+    margin-left: 15%;
+    gap: 0;
+    width: 85%;
+  }
+}
