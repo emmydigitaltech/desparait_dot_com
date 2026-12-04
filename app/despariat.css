@@ -1632,3 +1632,37 @@ main.dp-chat {
   .dp-top .dp-btn-o { padding-left: 6px; padding-right: 6px; }
   .dp-logo-img { width: 32px; height: 32px; }
 }
+
+/* ---------- header: small phones, v2 (icons next to logo, bigger, clean badge) ---------- */
+@media (max-width: 480px) {
+  .dp-top .dp-actions {
+    justify-content: flex-start;
+    margin-left: 4px;
+    gap: 6px;
+  }
+  .dp-logo-img { width: 38px; height: 38px; }
+
+  .dp-top .dp-theme-btn { width: 36px; height: 36px; }
+  .dp-top .dp-theme-btn svg { width: 20px; height: 20px; }
+
+  .dp-top .dp-cart-link { padding: 4px 6px; }
+  .dp-top .dp-cart-link svg { width: 26px; height: 26px; }
+
+  /* count badge: small yellow dot at the top-right corner, off the icon */
+  .dp-header .dp-cart-link .dp-cart-badge {
+    top: -4px;
+    right: -4px;
+    left: auto;
+    transform: none;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--dp-accent);
+    color: #111;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 17px;
+    box-shadow: none;
+  }
+}
