@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import LiveCamera from "@/lib/ui/LiveCamera";
+import { announceVerificationRequest } from "@/lib/email/admin-alerts";
 
 type Req = { status: "pending" | "approved" | "rejected"; note: string | null };
 
@@ -80,6 +81,7 @@ export default function VerifyPage() {
         matric_number: matric.trim(),
       });
       if (error) throw error;
+      void announceVerificationRequest().catch(() => {});
       await load();
     } catch (e: any) {
       setErr(e.message ?? "Upload failed");
@@ -146,7 +148,7 @@ export default function VerifyPage() {
               <input
                 value={matric}
                 onChange={(e) => setMatric(e.target.value)}
-                placeholder="e.g. AFIT/CSC/21/001"
+                placeholder="e.g. U23/CS/9999"
                 style={{ padding: 10, borderRadius: 8, border: "1px solid var(--dp-line)", background: "var(--dp-soft)", color: "var(--dp-fg)" }}
               />
             </label>
