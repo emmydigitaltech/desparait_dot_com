@@ -1,9 +1,11 @@
-"use server";
+﻿"use server";
 
+import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { can, type AdminRole } from "@/lib/admin-roles";
+import { notifyVerificationDecision } from "@/lib/email/verification";
 
 export async function decideRequest(
   requestId: string,
@@ -26,7 +28,7 @@ export async function decideRequest(
   const admin = await createAdminClient();
   const { data: reqRow, error: e0 } = await admin
     .from("verification_requests")
-    .select("id,status")
+    .select("id,status,user_id,full_name")
     .eq("id", requestId)
     .single();
   if (e0 || !reqRow) return { error: e0?.message ?? "Request not found" };
@@ -39,6 +41,12 @@ export async function decideRequest(
     reviewer_note: approve ? null : note,
   });
   if (error) return { error: error.message };
+
+  const { data: au } = await admin.auth.admin.getUserById(reqRow.user_id);
+  const email = au?.user?.email;
+  if (email) {
+    after(() => notifyVerificationDecision(email, reqRow.full_name, approve, note));
+  }
 
   revalidatePath("/admin");
   revalidatePath("/admin/users");
