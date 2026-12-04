@@ -1,4 +1,4 @@
-const API = "https://api.resend.com/emails";
+﻿const API = "https://api.resend.com/emails";
 
 export type Mail = {
   to: string | string[];
@@ -17,7 +17,10 @@ export async function sendEmail(mail: Mail): Promise<{ ok: boolean }> {
   }
 
   const recipients = (Array.isArray(mail.to) ? mail.to : [mail.to]).filter(Boolean);
-  if (recipients.length === 0) return { ok: false };
+  if (recipients.length === 0) {
+    console.warn("[email] no recipients, skipped:", mail.subject);
+    return { ok: false };
+  }
 
   try {
     const results = await Promise.all(
