@@ -28,11 +28,14 @@ export async function decideRequest(
   const admin = await createAdminClient();
   const { data: reqRow, error: e0 } = await admin
     .from("verification_requests")
-    .select("id,status,user_id,full_name")
+    .select("id,status,user_id,full_name,headshot_path")
     .eq("id", requestId)
     .single();
   if (e0 || !reqRow) return { error: e0?.message ?? "Request not found" };
   if (reqRow.status !== "pending") return { error: "Request already handled" };
+  if (reqRow.headshot_path) {
+    await admin.storage.from("verification-docs").remove([reqRow.headshot_path]);
+  }
 
   // Runs as the signed-in admin; the SQL function enforces the role again
   const { error } = await supabase.rpc("review_verification", {
