@@ -1,12 +1,14 @@
-"use client";
+﻿"use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { getCompletion, MIN_TO_SELL, type MissingItem } from "@/lib/completion";
 import Splash from "@/components/Splash";
 import { announceNewListing } from "@/lib/email/actions";
+import TagInput from "@/lib/ui/TagInput";
+import { compressImage } from "@/lib/ui/compressImage";
 
 type Category = { slug: string; label: string; emoji: string | null };
 
@@ -24,15 +26,6 @@ const MAX_TAGS = 15;
 const MAX_STOCK = 9999;
 const LIMIT_MSG =
   "You can post 3 listings per 24 hours until your account is verified. Get verified to remove this limit.";
-
-function mergeTags(prev: string[], raw: string) {
-  const parts = raw
-    .toLowerCase()
-    .split(/[\s,]+/)
-    .map((t) => t.replace(/[^a-z0-9-]/g, "").slice(0, 30))
-    .filter(Boolean);
-  return Array.from(new Set([...prev, ...parts])).slice(0, MAX_TAGS);
-}
 
 export default function NewListingPage() {
   const supabase = createClient();
@@ -54,8 +47,8 @@ export default function NewListingPage() {
     condition: "good",
   });
   const [tags, setTags] = useState<string[]>([]);
-  const [tagInput, setTagInput] = useState("");
   const [files, setFiles] = useState<File[]>([]);
+  const [compressing, setCompressing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -95,10 +88,37 @@ export default function NewListingPage() {
   const set = (k: string) => (e: React.ChangeEvent<any>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
 
-  function addFiles(list: FileList | null) {
+  async function addFiles(list: FileList | null) {
     const picked = Array.from(list ?? []);
-    setFiles((prev) => [...prev, ...picked].slice(0, MAX_IMAGES));
+    if (!picked.length) return;
+    setError("");
+    setCompressing(true);
+    const ok: File[] = [];
+    const bad: string[] = [];
+    for (const f of picked) {
+      try {
+        ok.push(await compressImage(f));
+      } catch {
+        bad.push(f.name);
+      }
+    }
+    setFiles((prev) => [...prev, ...ok].slice(0, MAX_IMAGES));
+    if (bad.length) setError(`Could not shrink under 100KB: ${bad.join(", ")}. Try other photos.`);
+    setCompressing(false);
   }
+
+  const previews = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files]);
+  useEffect(() => () => previews.forEach((u) => URL.revokeObjectURL(u)), [previews]);
+
+  const suggestions = useMemo(
+    () =>
+      form.title
+        .toLowerCase()
+        .split(/[\s,]+/)
+        .map((w) => w.replace(/[^a-z0-9-]/g, ""))
+        .filter((w) => w.length > 2),
+    [form.title]
+  );
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -132,7 +152,7 @@ export default function NewListingPage() {
           price: Math.round(Number(form.price)),
           stock,
           condition: form.condition,
-          tags: mergeTags(tags, tagInput),
+          tags,
           status: "pending", // the database forces this anyway
         })
         .select("id")
@@ -232,7 +252,7 @@ export default function NewListingPage() {
     return (
       <main className="dp-sell">
         <div className="dp-sell-card">
-          <h1>Sent for review ✅</h1>
+          <h1>Sent for review &#9989;</h1>
           <p className="dp-sell-hint">
             Your listing is pending. It goes live once an admin approves it.
           </p>
@@ -277,7 +297,7 @@ export default function NewListingPage() {
           required
           type="number"
           min="0"
-          placeholder="Price in ₦"
+          placeholder={"Price in \u20a6"}
           value={form.price}
           onChange={set("price")}
         />
@@ -314,59 +334,27 @@ export default function NewListingPage() {
           ))}
         </select>
 
-        <div>
-          <div className="dp-tags">
-            {tags.map((t) => (
-              <span key={t} className="dp-tag">
-                {t}
-                <button
-                  type="button"
-                  aria-label={`Remove ${t}`}
-                  onClick={() => setTags((p) => p.filter((x) => x !== t))}
-                >
-                  ×
-                </button>
-              </span>
-            ))}
-            <input
-              value={tagInput}
-              placeholder={tags.length ? "" : "Add tags (e.g. iphone, apple, 128gb)"}
-              disabled={tags.length >= MAX_TAGS}
-              onChange={(e) => setTagInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === "," || e.key === " ") {
-                  e.preventDefault();
-                  setTags((p) => mergeTags(p, tagInput));
-                  setTagInput("");
-                } else if (e.key === "Backspace" && !tagInput) {
-                  setTags((p) => p.slice(0, -1));
-                }
-              }}
-              onBlur={() => {
-                setTags((p) => mergeTags(p, tagInput));
-                setTagInput("");
-              }}
-            />
-          </div>
-          <p className="dp-sell-hint">
-            Words buyers might search for. Press space or Enter after each one.{" "}
-            {tags.length}/{MAX_TAGS}
-          </p>
-        </div>
+        <TagInput
+          tags={tags}
+          setTags={setTags}
+          max={MAX_TAGS}
+          suggestions={suggestions}
+        />
 
         <div>
           <input
             type="file"
             accept="image/*"
             multiple
-            disabled={files.length >= MAX_IMAGES}
+            disabled={files.length >= MAX_IMAGES || compressing}
             onChange={(e) => {
-              addFiles(e.target.files);
+              void addFiles(e.target.files);
               e.target.value = "";
             }}
           />
           <p className="dp-sell-hint">
-            {MIN_IMAGES} to {MAX_IMAGES} photos required. {files.length} selected.
+            {MIN_IMAGES} to {MAX_IMAGES} photos required, auto-shrunk to 100KB each. {files.length} selected.
+            {compressing ? " Processing..." : ""}
           </p>
           {files.length > 0 && (
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
@@ -374,7 +362,7 @@ export default function NewListingPage() {
                 <div key={`${f.name}-${i}`} style={{ position: "relative" }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={URL.createObjectURL(f)}
+                    src={previews[i]}
                     alt=""
                     style={{ width: 72, height: 72, objectFit: "cover", borderRadius: 8 }}
                   />
@@ -388,7 +376,7 @@ export default function NewListingPage() {
                       cursor: "pointer", lineHeight: "20px", padding: 0,
                     }}
                   >
-                    ×
+                    &times;
                   </button>
                 </div>
               ))}
@@ -400,7 +388,7 @@ export default function NewListingPage() {
 
         <button
           className="dp-sell-btn"
-          disabled={saving || !schoolId || files.length < MIN_IMAGES || left === 0}
+          disabled={saving || compressing || !schoolId || files.length < MIN_IMAGES || left === 0}
         >
           {saving ? "Submitting..." : "Submit for approval"}
         </button>

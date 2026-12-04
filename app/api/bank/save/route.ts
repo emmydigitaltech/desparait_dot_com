@@ -1,12 +1,31 @@
-import { NextResponse, type NextRequest } from "next/server";
+﻿import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getBanks, resolveAccount } from "@/lib/paystack";
+import { getCompletion, MIN_TO_SELL } from "@/lib/completion";
 
 export async function POST(req: NextRequest) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Not logged in" }, { status: 401 });
+
+  // payout accounts are locked until the profile is above MIN_TO_SELL
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("full_name, avatar_url, phone, campus, is_verified")
+    .eq("id", user.id)
+    .maybeSingle();
+  const c = getCompletion(profile);
+  if (!c.canSell) {
+    return NextResponse.json(
+      {
+        error: `Your profile is ${c.pct}% complete. It must be above ${MIN_TO_SELL}% before you can add a payout account.`,
+        pct: c.pct,
+        missing: c.missing.map((m) => m.label),
+      },
+      { status: 403 }
+    );
+  }
 
   const body = await req.json().catch(() => null);
   const number = String(body?.account_number ?? "");
