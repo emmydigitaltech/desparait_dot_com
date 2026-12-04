@@ -1562,10 +1562,6 @@ main.dp-chat {
 }
 :root[data-theme="light"] .dp-splash-logo { filter: invert(1); }
 
-@media (max-width: 400px) {
-  .dp-top .dp-theme-btn { display: none; }
-}
-
 /* my chat bubbles: dark text on yellow */
 .dp-bubble.is-mine,
 .dp-bubble.is-mine :is(span, p, a, strong) {
@@ -1621,3 +1617,18 @@ main.dp-chat {
   background: transparent; color: var(--dp-fg); font-size: 12px; cursor: pointer;
 }
 .dp-wl-status button.on { background: var(--dp-fg); color: var(--dp-bg); }
+/* ---------- header: very small phones (iPhone mini etc.) ---------- */
+@media (max-width: 480px) {
+  .dp-top {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px;
+    padding: 8px;
+  }
+  .dp-top .dp-actions { min-width: 0; gap: 2px; }
+  .dp-top .dp-theme-btn { flex: none; width: 32px; height: 32px; }
+  .dp-top .dp-theme-btn svg { width: 16px; height: 16px; }
+  .dp-top .dp-cart-link { padding: 4px 6px; }
+  .dp-top .dp-cart-link svg { width: 22px; height: 22px; }
+  .dp-top .dp-btn-o { padding-left: 6px; padding-right: 6px; }
+  .dp-logo-img { width: 32px; height: 32px; }
+}
