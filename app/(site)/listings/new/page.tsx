@@ -120,6 +120,8 @@ export default function NewListingPage() {
     [form.title]
   );
 
+  const pickerLocked = files.length >= MAX_IMAGES || compressing;
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
@@ -342,19 +344,53 @@ export default function NewListingPage() {
         />
 
         <div>
-          <input
-            type="file"
-            accept="image/*"
-            multiple
-            disabled={files.length >= MAX_IMAGES || compressing}
-            onChange={(e) => {
-              void addFiles(e.target.files);
-              e.target.value = "";
+          <label
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 12,
+              padding: 14,
+              borderRadius: 12,
+              border: "1px dashed var(--dp-line)",
+              background: "var(--dp-soft)",
+              cursor: pickerLocked ? "not-allowed" : "pointer",
+              opacity: pickerLocked ? 0.6 : 1,
             }}
-          />
+          >
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              hidden
+              disabled={pickerLocked}
+              onChange={(e) => {
+                void addFiles(e.target.files);
+                e.target.value = "";
+              }}
+            />
+            <span
+              style={{
+                background: "#fff",
+                color: "#111",
+                fontWeight: 700,
+                fontSize: 14,
+                padding: "8px 16px",
+                borderRadius: 8,
+                whiteSpace: "nowrap",
+              }}
+            >
+              {files.length ? "Add more" : "Choose files"}
+            </span>
+            <span style={{ fontSize: 14, opacity: 0.75 }}>
+              {compressing
+                ? "Processing..."
+                : files.length
+                  ? `${files.length} photo${files.length > 1 ? "s" : ""} selected`
+                  : "No files chosen"}
+            </span>
+          </label>
           <p className="dp-sell-hint">
-            {MIN_IMAGES} to {MAX_IMAGES} photos required, auto-shrunk to 100KB each. {files.length} selected.
-            {compressing ? " Processing..." : ""}
+            {MIN_IMAGES} to {MAX_IMAGES} photos required, auto-shrunk to 100KB each.
           </p>
           {files.length > 0 && (
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
