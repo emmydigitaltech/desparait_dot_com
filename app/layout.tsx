@@ -6,12 +6,6 @@ import { BusyProvider } from "@/components/BusyProvider";
 export const metadata: Metadata = {
   title: "Despariat – Campus Marketplace",
   description: "The student marketplace. Meet on campus. Inspect before you pay.",
-  icons: {
-    icon: [
-      { url: "/icon-dark.png", media: "(prefers-color-scheme: light)" },
-      { url: "/icon-light.png", media: "(prefers-color-scheme: dark)" },
-    ],
-  },
 };
 
 export const viewport: Viewport = {
