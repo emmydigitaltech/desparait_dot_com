@@ -15,7 +15,7 @@ type Order = {
   price: number;
   status: Status;
 };
-type Pos = { lat: number; lng: number; acc: number };
+type Pay = { status: string; amount_kobo: number } | null;
 
 const naira = (n: number) => `\u20a6${n.toLocaleString()}`;
 const LABEL: Record<Status, string> = {
@@ -26,17 +26,6 @@ const LABEL: Record<Status, string> = {
   cancelled: "Cancelled",
   disputed: "Problem reported",
 };
-
-function getPosition(): Promise<Pos | null> {
-  return new Promise((resolve) => {
-    if (typeof navigator === "undefined" || !navigator.geolocation) return resolve(null);
-    navigator.geolocation.getCurrentPosition(
-      (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }),
-      () => resolve(null),
-      { enableHighAccuracy: true, timeout: 8000, maximumAge: 20000 }
-    );
-  });
-}
 
 export default function OrderPanel({
   conversationId,
@@ -52,17 +41,14 @@ export default function OrderPanel({
   const supabase = createClient();
   const isBuyer = me === buyerId;
   const [order, setOrder] = useState<Order | null>(null);
+  const [pay, setPay] = useState<Pay>(null);
   const [code, setCode] = useState<string | null>(null);
   const [codeExp, setCodeExp] = useState(0);
   const [now, setNow] = useState(() => Date.now());
-  const [locOff, setLocOff] = useState(false);
   const [codeInput, setCodeInput] = useState("");
-  const [handoverDone, setHandoverDone] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const expRef = useRef(0);
-  const lastFetch = useRef(0);
-  const posRef = useRef<Pos | null>(null);
 
   const loadOrder = useCallback(async () => {
     const { data } = await supabase
@@ -72,7 +58,14 @@ export default function OrderPanel({
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle();
-    setOrder((data as Order) ?? null);
+    const o = (data as Order) ?? null;
+    setOrder(o);
+    if (o && ["paid_claimed", "disputed", "completed", "cancelled"].includes(o.status)) {
+      const { data: p } = await supabase.rpc("get_order_payment", { p_order_id: o.id });
+      setPay((p as Pay) ?? null);
+    } else {
+      setPay(null);
+    }
   }, [conversationId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -88,9 +81,9 @@ export default function OrderPanel({
     return () => { supabase.removeChannel(ch); };
   }, [conversationId, loadOrder]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // buyer: rotating handover code, refreshed with the buyer's location
+  // buyer: rotating code, only once the payment is held
   useEffect(() => {
-    if (!isBuyer || !order || !["pending", "inspected", "paid_claimed"].includes(order.status)) {
+    if (!isBuyer || !order || order.status !== "paid_claimed") {
       setCode(null);
       return;
     }
@@ -98,36 +91,25 @@ export default function OrderPanel({
     let fetching = false;
     const orderId = order.id;
 
-    async function refresh(first: boolean) {
+    async function refresh() {
       if (fetching) return;
       fetching = true;
-      if (first) posRef.current = await getPosition();
-      const pos = posRef.current;
-      const { data } = await supabase.rpc("get_handover_code", {
-        p_order_id: orderId,
-        p_lat: pos?.lat ?? null,
-        p_lng: pos?.lng ?? null,
-        p_acc: pos?.acc ?? null,
-      });
+      const { data } = await supabase.rpc("get_handover_code", { p_order_id: orderId });
       fetching = false;
       if (cancelled) return;
       const d = data as { code: string; expires_in: number } | null;
       const exp = Date.now() + (d?.expires_in ?? 0) * 1000;
       expRef.current = exp;
-      lastFetch.current = Date.now();
-      setLocOff(!pos);
       setCode(d?.code ?? null);
       setCodeExp(exp);
-      if (!first) getPosition().then((p) => { if (p) posRef.current = p; });
     }
 
-    lastFetch.current = 0;
     expRef.current = 0;
-    refresh(true);
+    refresh();
     const t = setInterval(() => {
       setNow(Date.now());
       if (document.visibilityState !== "visible") return;
-      if (Date.now() >= expRef.current) refresh(false);
+      if (Date.now() >= expRef.current) refresh();
     }, 500);
     return () => { cancelled = true; clearInterval(t); };
   }, [order?.id, order?.status, isBuyer]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -147,7 +129,7 @@ export default function OrderPanel({
 
   const buy = () => run(() => supabase.rpc("create_order", { p_conversation_id: conversationId }));
 
-  async function pay() {
+  async function startPayment() {
     if (!order) return;
     setBusy(true);
     setErr(null);
@@ -168,39 +150,20 @@ export default function OrderPanel({
     if (!order) return;
     setBusy(true);
     setErr(null);
-
-    const pos = await getPosition();
-    if (!pos) {
-      setBusy(false);
-      return setErr("Allow location access so Despariat can confirm you are with the buyer.");
-    }
-
     const { data, error } = await supabase.rpc("confirm_handover", {
       p_order_id: order.id,
       p_code: codeInput.trim(),
-      p_lat: pos.lat,
-      p_lng: pos.lng,
-      p_acc: pos.acc,
     });
     setBusy(false);
 
     if (error) setErr(error.message);
     else if (data === "wrong")
-      setErr("That code is wrong or has expired. It changes every 15 seconds, so ask the buyer to show you the current one.");
+      setErr("That code is wrong or has expired. It changes every minute, so ask the buyer for the current one.");
     else if (data === "locked")
-      setErr("Too many wrong attempts. Ask the buyer to report a problem, or contact support.");
+      setErr("Too many wrong attempts. Ask the buyer to tap \"I've received the item\", or report a problem.");
     else if (data === "no_code")
-      setErr("The buyer has not opened this order yet. Ask them to open this chat so their code is created.");
-    else if (data === "need_location")
-      setErr("Allow location access so Despariat can confirm you are with the buyer.");
-    else if (data === "buyer_location")
-      setErr("The buyer's order screen is not open. Ask them to open it on their phone with location allowed, keep it on screen, then try again.");
-    else if (data === "too_far")
-      setErr("You and the buyer do not seem to be together. Handovers have to happen in person.");
-    else if (data === "ok") {
-      setHandoverDone(true);
-      setCodeInput("");
-    }
+      setErr("The buyer has not opened this chat since paying. Ask them to open it so their code is created.");
+    else if (data === "ok") setCodeInput("");
     await loadOrder();
   }
 
@@ -215,7 +178,15 @@ export default function OrderPanel({
         <button type="button" className="dp-btn" onClick={buy} disabled={busy}>
           {busy ? "Starting..." : `Buy \u00b7 ${naira(listingPrice)}`}
         </button>
-        {order?.status === "cancelled" && <small className="dp-meta">Your last order was cancelled.</small>}
+        {order?.status === "cancelled" && pay?.status === "refunded" && (
+          <small className="dp-meta">
+            Your last order was cancelled and {naira(Math.round(pay.amount_kobo / 100))} has been refunded to the
+            card or bank account you paid with. Depending on your bank, it can take several business days to show.
+          </small>
+        )}
+        {order?.status === "cancelled" && pay?.status !== "refunded" && (
+          <small className="dp-meta">Your last order was cancelled.</small>
+        )}
         {err && <p className="dp-err" role="alert">{err}</p>}
       </div>
     );
@@ -223,7 +194,6 @@ export default function OrderPanel({
 
   if (!order) return null;
 
-  const sellerCanEnterCode = !isBuyer && order.status === "paid_claimed";
   const secondsLeft = Math.max(0, Math.ceil((codeExp - now) / 1000));
 
   return (
@@ -232,24 +202,6 @@ export default function OrderPanel({
         <span>{order.title} &middot; {naira(order.price)}</span>
         <span className="dp-order-badge">{LABEL[order.status]}</span>
       </div>
-
-      {/* buyer: rotating handover code */}
-      {isBuyer && code && ["pending", "inspected", "paid_claimed"].includes(order.status) && (
-        <div className="dp-handover">
-          <small>Your handover code &middot; changes in {secondsLeft}s</small>
-          <span className="dp-handover-code">{code}</span>
-          <small className="dp-meta">
-            Show this to the seller in person, only when you have the item and are happy with it. Keep this screen
-            open. Never send the code in chat or read it out over a call.
-          </small>
-          {locOff && (
-            <small className="dp-err">
-              Location is off. Allow location so Despariat can confirm you and the seller are together. It is used
-              only for this check and deleted afterwards.
-            </small>
-          )}
-        </div>
-      )}
 
       {/* pending */}
       {order.status === "pending" && isBuyer && (
@@ -277,7 +229,7 @@ export default function OrderPanel({
         </>
       )}
 
-      {/* inspected: buyer pays through Paystack */}
+      {/* inspected: pay through Paystack */}
       {order.status === "inspected" && isBuyer && (
         <>
           <p>
@@ -285,7 +237,7 @@ export default function OrderPanel({
             so the seller is only paid after the handover.
           </p>
           <div className="dp-order-actions">
-            <button type="button" className="dp-btn" disabled={busy} onClick={pay}>
+            <button type="button" className="dp-btn" disabled={busy} onClick={startPayment}>
               {busy ? "Opening payment..." : `Pay ${naira(order.price)} securely`}
             </button>
             <button type="button" className="dp-btn-o" disabled={busy} onClick={() => advance("cancel", "Cancel this order?")}>
@@ -305,13 +257,23 @@ export default function OrderPanel({
         </>
       )}
 
-      {/* paid_claimed: money is held */}
+      {/* paid_claimed: buyer sees the code now */}
       {order.status === "paid_claimed" && isBuyer && (
         <>
+          {code && (
+            <div className="dp-handover">
+              <small>Your handover code &middot; changes in {secondsLeft}s</small>
+              <span className="dp-handover-code">{code}</span>
+              <small className="dp-meta">
+                Show this to the seller only when you have the item and are happy with it. Never send the code in
+                chat or read it out over a call.
+              </small>
+            </div>
+          )}
           <p>
-            Your payment of {naira(order.price)} is held safely by Despariat. When you have the item and are happy
-            with it, show the seller your code or tap confirm. If you do nothing, the money is released to the
-            seller after {AUTO_RELEASE_DAYS} days unless you report a problem.
+            Your payment of {naira(order.price)} is held safely by Despariat. Once you have the item, show the seller
+            your code or tap the button below. If you do nothing, the money is released to the seller after{" "}
+            {AUTO_RELEASE_DAYS} days unless you report a problem.
           </p>
           <div className="dp-order-actions">
             <button type="button" className="dp-btn" disabled={busy}
@@ -319,27 +281,20 @@ export default function OrderPanel({
               I&apos;ve received the item
             </button>
             <button type="button" className="dp-btn-o" disabled={busy}
-              onClick={() => advance("dispute", "Report a problem with this order?")}>
+              onClick={() => advance("dispute", "Report a problem with this order? Your money stays held while we review it.")}>
               Report a problem
             </button>
           </div>
         </>
       )}
-      {order.status === "paid_claimed" && !isBuyer && (
-        <p>
-          The buyer has paid {naira(order.price)} and Despariat is holding it. Hand over the item, then ask the buyer
-          to show you their code. Entering it releases your payout.
-        </p>
-      )}
 
-      {sellerCanEnterCode && (
-        <div className="dp-handover-enter">
-          <label>
-            <small>
-              When you are together, ask the buyer to show you the code on their phone and type it here. It changes
-              every 15 seconds. The buyer must keep their order screen open, and you must both allow location. This
-              completes the sale, sends your payout and earns you points.
-            </small>
+      {order.status === "paid_claimed" && !isBuyer && (
+        <>
+          <p>
+            The buyer has paid {naira(order.price)} and Despariat is holding it. Hand over the item, then ask the
+            buyer for their code and enter it below. That releases your payout.
+          </p>
+          <div className="dp-handover-enter">
             <input
               inputMode="numeric"
               pattern="[0-9]*"
@@ -349,19 +304,17 @@ export default function OrderPanel({
               onChange={(e) => setCodeInput(e.target.value.replace(/\D/g, ""))}
               autoComplete="off"
             />
-          </label>
-          <button type="button" className="dp-btn" disabled={busy || codeInput.length !== 6} onClick={confirmHandover}>
-            {busy ? "Checking..." : "Confirm handover"}
-          </button>
-        </div>
-      )}
-      {order.status === "paid_claimed" && !isBuyer && (
-        <div className="dp-order-actions">
-          <button type="button" className="dp-btn-o" disabled={busy}
-            onClick={() => advance("dispute", "Report a problem with this order?")}>
-            Report a problem
-          </button>
-        </div>
+            <button type="button" className="dp-btn" disabled={busy || codeInput.length !== 6} onClick={confirmHandover}>
+              {busy ? "Checking..." : "Confirm handover"}
+            </button>
+          </div>
+          <div className="dp-order-actions">
+            <button type="button" className="dp-btn-o" disabled={busy}
+              onClick={() => advance("dispute", "Report a problem with this order?")}>
+              Report a problem
+            </button>
+          </div>
+        </>
       )}
 
       {/* end states */}
@@ -371,9 +324,6 @@ export default function OrderPanel({
       {order.status === "completed" && (
         <>
           <p>&#9989; Order complete.{!isBuyer ? " Your payout is on its way to your bank account." : ""}</p>
-          {handoverDone && (
-            <small className="dp-meta">Points for this sale appear after 48 hours if it qualifies.</small>
-          )}
           {isBuyer && order.listing_id && (
             <Link href={`/listings/${order.listing_id}`} className="dp-btn-o" style={{ alignSelf: "flex-start" }}>
               Rate this seller

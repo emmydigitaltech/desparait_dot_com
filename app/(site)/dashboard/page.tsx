@@ -1,4 +1,4 @@
-import { Suspense } from 'react'
+﻿import { Suspense } from 'react'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { connection } from 'next/server'
@@ -8,7 +8,7 @@ import AvatarUploader from '@/components/AvatarUploader'
 import MarkSoldButton from '@/components/MarkSoldButton'
 import Splash from '@/components/Splash'
 
-const naira = (n: number) => `₦${Math.round(Number(n) || 0).toLocaleString('en-NG')}`
+const naira = (n: number) => `\u20a6${Math.round(Number(n) || 0).toLocaleString('en-NG')}`
 
 const STATUS: Record<string, string> = {
   active: 'Live',
@@ -30,6 +30,7 @@ async function Dashboard() {
     { data: pts },
     { data: stats },
     { count: bankCount },
+    { data: earn },
   ] = await Promise.all([
     supabase.from('profiles')
       .select('full_name, avatar_url, phone, campus, role, is_verified')
@@ -46,10 +47,11 @@ async function Dashboard() {
     supabase.rpc('get_my_points'),
     supabase.rpc('get_seller_analytics'),
     supabase.from('seller_bank_details').select('*', { count: 'exact', head: true }),
+    supabase.rpc('get_seller_earnings'),
   ])
 
   if (listingsError) console.error('Dashboard listings error:', listingsError.message, listingsError.code, listingsError.details, listingsError.hint)
-    
+
   const { pct, missing, canSell } = getCompletion(profile)
   const pp = (pts ?? null) as { available?: number; pending?: number } | null
   const isAdmin = profile?.role === 'admin'
@@ -66,6 +68,7 @@ async function Dashboard() {
   const today = stats?.periods?.today ?? { revenue: 0, orders: 0 }
   const daily: { day: string; revenue: number }[] = stats?.daily ?? []
   const maxRev = Math.max(...daily.map((d) => Number(d.revenue)), 1)
+  const e = (earn ?? {}) as Record<string, number>
 
   return (
     <main className="fv-wrap">
@@ -75,7 +78,7 @@ async function Dashboard() {
           <AvatarUploader userId={user.id} url={profile?.avatar_url} name={profile?.full_name} />
           <h1 className="fv-name">{name}</h1>
           <span className={`fv-pill ${profile?.is_verified ? 'fv-pill-green' : ''}`}>
-            {profile?.is_verified ? '✓ ' : ''}{category}
+            {profile?.is_verified ? '\u2713 ' : ''}{category}
           </span>
 
           <div className="fv-progress-head">
@@ -100,7 +103,7 @@ async function Dashboard() {
           <h2 className="fv-h">Points</h2>
           <p className="fv-big">{Number(pp?.available ?? 0)}</p>
           <p className="fv-mut">
-            available{Number(pp?.pending ?? 0) > 0 ? ` · ${Number(pp?.pending)} pending` : ''}
+            available{Number(pp?.pending ?? 0) > 0 ? ` \u00b7 ${Number(pp?.pending)} pending` : ''}
           </p>
           <Link href="/points" className="fv-btn-o fv-full" style={{ marginTop: 12 }}>
             View &amp; redeem
@@ -112,7 +115,7 @@ async function Dashboard() {
       <section className="fv-main">
         <div className="fv-top">
           <div>
-            <h2 className="fv-title">Welcome back, {name.split(' ')[0]} 👋</h2>
+            <h2 className="fv-title">Welcome back, {name.split(' ')[0]} {'\uD83D\uDC4B'}</h2>
             <p className="fv-mut">Here is how your shop is doing.</p>
           </div>
           {isAdmin ? (
@@ -148,18 +151,45 @@ async function Dashboard() {
         )}
         {isSeller && canSell && !bankCount && (
           <div className="fv-alert">
-            <span>Add your payout account so buyers can pay you.</span>
+            <span>Add your payout account so we can pay you when a sale completes.</span>
             <Link href="/settings/bank" className="fv-btn fv-btn-sm">Add account</Link>
           </div>
         )}
 
         {isSeller && (
           <>
+            {/* money: what you are owed and what has been paid */}
             <div className="fv-stats">
               <div className="fv-card">
-                <p className="fv-mut">Earned this month</p>
+                <p className="fv-mut">Waiting for payment</p>
+                <p className="fv-big">{naira(e.awaiting ?? 0)}</p>
+                <p className="fv-mut fv-sm">buyer has inspected</p>
+              </div>
+              <div className="fv-card">
+                <p className="fv-mut">In escrow</p>
+                <p className="fv-big">{naira(e.in_escrow ?? 0)}</p>
+                <p className="fv-mut fv-sm">
+                  paid and held until handover
+                  {Number(e.in_dispute ?? 0) > 0 ? ` \u00b7 ${naira(e.in_dispute)} in dispute` : ''}
+                </p>
+              </div>
+              <div className="fv-card">
+                <p className="fv-mut">On its way to your bank</p>
+                <p className="fv-big">{naira(e.on_the_way ?? 0)}</p>
+                <p className="fv-mut fv-sm">released, being transferred</p>
+              </div>
+              <div className="fv-card">
+                <p className="fv-mut">Paid to your bank</p>
+                <p className="fv-big">{naira(e.paid_month ?? 0)}</p>
+                <p className="fv-mut fv-sm">this month \u00b7 {naira(e.paid_total ?? 0)} total</p>
+              </div>
+            </div>
+
+            <div className="fv-stats">
+              <div className="fv-card">
+                <p className="fv-mut">Sales this month</p>
                 <p className="fv-big">{naira(month.revenue)}</p>
-                <p className="fv-mut fv-sm">{naira(today.revenue)} today</p>
+                <p className="fv-mut fv-sm">before the 2% fee \u00b7 {naira(today.revenue)} today</p>
               </div>
               <div className="fv-card">
                 <p className="fv-mut">Completed orders</p>
@@ -215,7 +245,7 @@ async function Dashboard() {
                   )}
                   <div className="fv-grow">
                     <Link href={`/listings/${l.id}`} className="fv-ltitle">{l.title}</Link>
-                    <p className="fv-mut fv-sm">{naira(l.price)} · {l.stock} in stock</p>
+                    <p className="fv-mut fv-sm">{naira(l.price)} &middot; {l.stock} in stock</p>
                   </div>
                   <span className={`fv-pill fv-st-${l.status}`}>{STATUS[l.status] ?? l.status}</span>
                   <Link href={`/listings/${l.id}/edit`} className="fv-btn-o fv-btn-sm">Edit</Link>
