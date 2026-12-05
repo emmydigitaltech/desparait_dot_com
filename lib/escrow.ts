@@ -1,4 +1,4 @@
-﻿import { createAdminClient } from "@/lib/supabase/admin";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createRecipient, getBanks, sendTransfer } from "@/lib/paystack";
 
 import { PLATFORM_FEE_BPS } from "@/lib/escrow-config";
@@ -25,6 +25,18 @@ export async function releaseOrder(orderId: string): Promise<{ ok: boolean; reas
     .select("seller_share_kobo")
     .maybeSingle();
   if (!claimed) return { ok: false, reason: "nothing to release" };
+
+  // TEST ONLY: skip the bank transfer when using a test key. Remove before going live.
+  if (process.env.ESCROW_SIMULATE === "1" && (process.env.PAYSTACK_SECRET_KEY ?? "").startsWith("sk_test_")) {
+    await admin.from("order_payments").update({
+      status: "released",
+      released_at: new Date().toISOString(),
+      transfer_code: "SIMULATED",
+      transfer_reference: `sim_${orderId}`,
+      failure_reason: null,
+    }).eq("order_id", orderId);
+    return { ok: true };
+  }
 
   const fail = async (msg: string) => {
     await admin.from("order_payments")
