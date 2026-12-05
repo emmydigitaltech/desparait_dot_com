@@ -46,3 +46,49 @@ export async function resolveAccount(
   const name = json?.data?.account_name;
   return name ? { ok: true, name } : { ok: false };
 }
+
+async function call(path: string, method: "GET" | "POST", body?: unknown) {
+  const res = await fetch(`${BASE}${path}`, {
+    method,
+    headers: { ...authHeaders(), "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+    cache: "no-store",
+  });
+  const json = await res.json().catch(() => ({}));
+  return { ok: res.ok && json?.status === true, json };
+}
+
+export async function initCheckout(p: {
+  email: string; amountKobo: number; reference: string; callbackUrl: string;
+}): Promise<string | null> {
+  const r = await call("/transaction/initialize", "POST", {
+    email: p.email, amount: p.amountKobo, reference: p.reference, callback_url: p.callbackUrl,
+  });
+  return r.ok ? r.json.data.authorization_url : null;
+}
+
+export async function createRecipient(p: {
+  name: string; accountNumber: string; bankCode: string;
+}): Promise<string | null> {
+  const r = await call("/transferrecipient", "POST", {
+    type: "nuban", name: p.name, account_number: p.accountNumber,
+    bank_code: p.bankCode, currency: "NGN",
+  });
+  return r.ok ? r.json.data.recipient_code : null;
+}
+
+export async function sendTransfer(p: {
+  amountKobo: number; recipient: string; reference: string; reason: string;
+}): Promise<{ ok: boolean; status?: string; code?: string; message?: string }> {
+  const r = await call("/transfer", "POST", {
+    source: "balance", amount: p.amountKobo, recipient: p.recipient,
+    reference: p.reference, reason: p.reason,
+  });
+  if (!r.ok) return { ok: false, message: r.json?.message ?? "transfer failed" };
+  return { ok: true, status: r.json.data.status, code: r.json.data.transfer_code };
+}
+
+export async function refundTransaction(reference: string): Promise<boolean> {
+  const r = await call("/refund", "POST", { transaction: reference });
+  return r.ok;
+}

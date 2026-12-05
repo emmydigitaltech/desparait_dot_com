@@ -4,9 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { moderatorEmails } from "@/lib/email/recipients";
 import { sendEmail } from "@/lib/email/send";
-
-const esc = (s: string) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+import { emailLayout } from "@/lib/email/template";
 
 export async function announceVerificationRequest(): Promise<void> {
   try {
@@ -26,13 +24,20 @@ export async function announceVerificationRequest(): Promise<void> {
     if (!row) return;
 
     const to = await moderatorEmails();
-    const site = process.env.NEXT_PUBLIC_SITE_URL ?? "";
-    const html = `<div style="background:#0a0a0a;padding:24px;font-family:Arial,sans-serif">
-  <div style="max-width:480px;margin:0 auto;background:#141414;border-radius:12px;padding:24px;color:#e5e5e5">
-    <h2 style="margin:0 0 12px;color:#fff">New verification request</h2>
-    <p><b>${esc(row.full_name ?? "Unknown")}</b><br>Matric: ${esc(row.matric_number ?? "-")}</p>
-    <p><a href="${site}/admin/verifications/${row.id}" style="display:inline-block;background:#e6007e;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold">Review request</a></p>
-  </div></div>`;
+    const site = process.env.NEXT_PUBLIC_SITE_URL || "https://despr8.com.ng";
+
+    const html = emailLayout({
+      heading: "New verification request",
+      preheader: `${row.full_name ?? "A seller"} is waiting to be verified`,
+      intro: "A seller has submitted their ID and photo and is waiting for review.",
+      rows: [
+        ["Name", row.full_name ?? "Unknown"],
+        ["Matric no.", row.matric_number ?? "-"],
+      ],
+      button: { label: "Review request", url: `${site}/admin/verifications/${row.id}` },
+      note: "Compare the face photo with the student ID, then approve or reject.",
+    });
+
     await sendEmail({ to, subject: "New seller verification request", html });
   } catch (e) {
     console.error("[email] verification alert error:", e);

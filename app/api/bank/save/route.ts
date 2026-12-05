@@ -46,6 +46,8 @@ export async function POST(req: NextRequest) {
       {
         seller_id: user.id,
         bank_name: bank.name,
+        bank_code: code,
+        paystack_recipient_code: null, // a changed account needs a fresh recipient
         account_number: number,
         account_name: r.name,
         updated_at: new Date().toISOString(),
