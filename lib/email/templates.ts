@@ -72,3 +72,19 @@ export function welcome(name: string) {
     ),
   };
 }
+
+export function newMessageEmail(m: {
+  senderName: string;
+  listingTitle: string;
+  preview: string;
+  conversationId: string;
+}) {
+  return {
+    subject: `${m.senderName} sent you a message on Despr8`,
+    html: layout(
+      `New message from ${m.senderName}`,
+      `<p>${esc(m.senderName)} messaged you about <b>${esc(m.listingTitle)}</b>:</p><p style="margin:12px 0;padding:12px;background:#0f0f0f;border-radius:8px;color:#fff;">${esc(m.preview)}</p><p>Open the chat to reply.</p>`,
+      { label: "View and reply", href: `${SITE}/messages/${m.conversationId}` }
+    ),
+  };
+}
