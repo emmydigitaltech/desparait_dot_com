@@ -5,6 +5,7 @@ import RestrictionBanner from "@/components/RestrictionBanner";
 import Splash from "@/components/Splash";
 import SiteChrome from "@/components/SiteChrome";
 import { RouteWatcher } from "@/components/BusyProvider";
+import PushPrompt from "@/components/PushPrompt";
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -16,7 +17,8 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         </SiteChrome>
       </Suspense>
       <main className="dp-main">
-        <Suspense fallback={<Splash />}>{children}</Suspense>
+        <Suspense fallback={<Splash />}>{children}
+        <PushPrompt /></Suspense>
       </main>
       <Suspense fallback={null}>
         <SiteChrome>
