@@ -1,4 +1,4 @@
-import webpush from "web-push";
+import * as webpush from "web-push";
 import { serviceClient } from "@/lib/supabase/service";
 
 let ready = false;
