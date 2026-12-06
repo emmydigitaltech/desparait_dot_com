@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import VerifiedBadge from "@/components/VerifiedBadge";
 import FoundingBadge from "@/components/FoundingBadge";
 import LikeButton from "@/components/LikeButton";
+import ShareButton from "@/components/ShareButton";
 import SellerReviews from "@/components/SellersReviews";
 import AddToCartButton from "@/components/AddToCartButton";
 import StartChatButton from "@/components/StartChatButton";
@@ -176,7 +177,10 @@ export default function ListingDetailPage() {
               {schoolName && <>&#128205; {schoolName} &middot; </>}Posted {posted}
             </p>
             <div style={{ margin: "10px 0" }}>
-              <LikeButton listingId={listing.id} />
+              <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+                <LikeButton listingId={listing.id} />
+                {listing.status === "active" && <ShareButton listingId={listing.id} title={listing.title} price={listing.price} />}
+              </div>
             </div>
 
             <dl className="dp-jj-facts">
