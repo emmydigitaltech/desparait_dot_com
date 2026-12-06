@@ -1752,3 +1752,7 @@ main.dp-chat {
   .dp-jj-right { position: static; }
   .dp-jj-facts { grid-template-columns: 110px 1fr; }
 }
+
+/* selects follow the theme (fixes white box in dark mode) */
+select { background-color: var(--dp-soft); color: var(--dp-fg); }
+select option { background-color: var(--dp-soft); color: var(--dp-fg); }
