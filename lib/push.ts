@@ -15,7 +15,7 @@ function init() {
 // Never throws: a failed push must not break an order or a message.
 export async function sendPush(
   userId: string,
-  p: { title: string; body: string; url?: string }
+  p: { title: string; body: string; url?: string; tag?: string }
 ) {
   try {
     if (!init()) return;
@@ -26,7 +26,7 @@ export async function sendPush(
       .eq("user_id", userId);
     if (!subs?.length) return;
 
-    const payload = JSON.stringify({ title: p.title, body: p.body, url: p.url ?? "/" });
+    const payload = JSON.stringify({ title: p.title, body: p.body, url: p.url ?? "/", tag: p.tag });
     await Promise.all(
       subs.map(async (s) => {
         try {
