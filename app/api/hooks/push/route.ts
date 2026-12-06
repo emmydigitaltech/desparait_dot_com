@@ -35,6 +35,7 @@ async function onMessage(m: any) {
     .gt("created_at", since)
     .lt("created_at", m.created_at);
   const shouldEmail = (earlierUnread ?? 0) === 0;
+  console.log("[message email] earlierUnread =", earlierUnread, "shouldEmail =", shouldEmail);
 
   let listingTitle = "your listing";
   if (shouldEmail && c.listing_id) {
@@ -62,7 +63,7 @@ async function onMessage(m: any) {
           preview: preview(m.body, 300) || "Sent you a message",
           conversationId: m.conversation_id,
         });
-        await sendEmail({ to: [email], subject: mail.subject, html: mail.html });
+        const r = await sendEmail({ to: [email], subject: mail.subject, html: mail.html }); console.log("[message email] result for", email, JSON.stringify(r ?? null));
       } catch (e) {
         console.error("[message email] failed:", e);
       }
