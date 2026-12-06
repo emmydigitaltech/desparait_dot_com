@@ -1756,3 +1756,7 @@ main.dp-chat {
 /* selects follow the theme (fixes white box in dark mode) */
 select { background-color: var(--dp-soft); color: var(--dp-fg); }
 select option { background-color: var(--dp-soft); color: var(--dp-fg); }
+
+/* force themed selects, wins over page-level styles */
+select, select:focus { background-color: var(--dp-soft) !important; color: var(--dp-fg) !important; }
+select option { background-color: var(--dp-soft) !important; color: var(--dp-fg) !important; }
