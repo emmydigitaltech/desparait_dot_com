@@ -1,6 +1,8 @@
 ﻿import crypto from "crypto";
+import { after } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { refundTransaction } from "@/lib/paystack";
+import { announceOrderPaid } from "@/lib/email/order-alerts";
 
 export async function POST(req: Request) {
   const raw = await req.text(); // raw body is required for the signature check
@@ -33,9 +35,12 @@ export async function POST(req: Request) {
           await admin.from("messages").insert({
             conversation_id: moved[0].conversation_id,
             sender_id: moved[0].buyer_id,
-            body: "Payment received. Despariat is holding the money until the handover is confirmed.",
+            body: "Payment received. Despr8 is holding the money until the handover is confirmed.",
             kind: "system",
           });
+          // runs once: only the request that actually moved the order gets here
+          const orderId = op.order_id;
+          after(() => announceOrderPaid(orderId, amount));
         } else {
           // order was cancelled or changed while the buyer was paying: give the money back
           if (await refundTransaction(reference)) {

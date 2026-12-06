@@ -11,7 +11,7 @@ export default function Privacy() {
 
       <p>
         This policy explains what personal data Despariat (“we”, “us”) collects, why, and the choices you have. We are
-        the data controller: DESPARAIT, Nigeria. Contact: support@desparait.com. We handle personal
+        the data controller: DESPR8, Nigeria. Contact: support@despr8.com.ng. We handle personal
         data in line with the Nigeria Data Protection Act 2023.
       </p>
 
@@ -68,7 +68,7 @@ export default function Privacy() {
       <h2>8. Your rights</h2>
       <p>
         You can ask us to access, correct or delete your personal data, to restrict or object to certain uses, and
-        to withdraw consent where we rely on it. Email support@desparait.com and we will respond within a reasonable
+        to withdraw consent where we rely on it. Email support@despr8.com.ng and we will respond within a reasonable
         time. You also have the right to complain to the Nigeria Data Protection Commission.
       </p>
 

@@ -11,7 +11,7 @@ export default function Terms() {
 
       <p>
         These terms govern your use of Despariat (the “Service”), a campus marketplace where students list, find and
-        arrange to buy and sell items and services. The Service is operated by DESPARAIT PLC, Nigeria
+        arrange to buy and sell items and services. The Service is operated by DESPR8 PLC, Nigeria
         (“we”, “us”). By signing in or using the Service you agree to these terms. If you do not agree, do not use it.
       </p>
 
@@ -33,7 +33,7 @@ export default function Terms() {
       <ul>
         <li>Meet in a busy public place on campus. Inspect the item before you pay.</li>
         <li>Never send money before you have seen and checked the item.</li>
-        <li>Report suspicious users or listings to us at support@desparait.com</li>
+        <li>Report suspicious users or listings to us at support@despr8.com.ng</li>
       </ul>
       <p>
         You trade at your own risk. We cannot guarantee the quality, safety or legality of any item or the identity or
@@ -78,7 +78,7 @@ export default function Terms() {
       </p>
 
       <h2>9. Suspension and ending your account</h2>
-      <p>You can stop using the Service at any time and ask us to delete your account at support@desparait.com. We may
+      <p>You can stop using the Service at any time and ask us to delete your account at support@despr8.com.ng. We may
         suspend or end access if you break these terms or put others at risk.</p>
 
       <h2>10. Changes</h2>
@@ -90,7 +90,7 @@ export default function Terms() {
         of Kaduna State, Nigeria.</p>
 
       <h2>12. Contact</h2>
-      <p>Questions about these terms: support@desparait.com. See also our <Link href="/privacy">Privacy Policy</Link>.</p>
+      <p>Questions about these terms: support@despr8.com.ng. See also our <Link href="/privacy">Privacy Policy</Link>.</p>
     </article>
   );
 }

@@ -1,5 +1,5 @@
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://desparait.com";
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://despr8.com.ng";
 
 export function formatPrice(price: number | string) {
   return "₦" + Number(price).toLocaleString("en-NG");
