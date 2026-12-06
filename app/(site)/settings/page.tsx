@@ -1,10 +1,11 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import Splash from "@/components/Splash";
+import EnablePush from "@/components/EnablePush";
 
 type Theme = "system" | "light" | "dark";
 
@@ -115,6 +116,9 @@ export default function SettingsPage() {
           {themeBtn("light", "Light")}
           {themeBtn("dark", "Dark")}
         </div>
+
+        <h2 style={{ fontWeight: 700, margin: "22px 0 8px" }}>Notifications</h2>
+        <EnablePush />
 
         <h2 style={{ fontWeight: 700, margin: "22px 0 8px" }}>Change password</h2>
         <form onSubmit={changePassword} style={{ display: "flex", flexDirection: "column", gap: 10 }}>

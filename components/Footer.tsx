@@ -1,6 +1,8 @@
 import Link from "next/link";
 import CurrentYear from "./CurrentYear";
 
+const SUPPORT = process.env.NEXT_PUBLIC_SUPPORT_EMAIL;
+
 export default function Footer() {
   return (
     <footer className="dp-footer">
@@ -11,15 +13,15 @@ export default function Footer() {
         </div>
         <div>
           <h4>Get started</h4>
-          <Link href="/dashboard">Create account</Link>
-          <Link href="/dashboard">Sign in</Link>
+          <Link href="/signup">Create account</Link>
+          <Link href="/login">Sign in</Link>
           <Link href="/verify">Become a seller</Link>
         </div>
         <div>
           <h4>Help</h4>
-          <a href="#">How it works</a>
-          <a href="#">Safety tips</a>
-          <a href="mailto:YOUR_SUPPORT_EMAIL">Contact us</a>
+          <Link href="/how-it-works">How it works</Link>
+          <Link href="/safety">Safety tips</Link>
+          {SUPPORT && <a href={`mailto:${SUPPORT}`}>Contact us</a>}
         </div>
         <div>
           <h4>Legal</h4>
@@ -29,7 +31,7 @@ export default function Footer() {
       </div>
 
       <div className="dp-copy">
-        © <CurrentYear /> Despr8. Meet in public places and inspect items before paying.
+        &copy; <CurrentYear /> Despr8. Meet in public places and inspect items before paying.
       </div>
     </footer>
   );

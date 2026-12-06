@@ -1,5 +1,6 @@
-﻿import { serviceClient } from "@/lib/supabase/service";
+import { serviceClient } from "@/lib/supabase/service";
 import { notifyOrderPlaced } from "@/lib/email/notify";
+import { sendPush } from "@/lib/push";
 
 type Admin = ReturnType<typeof serviceClient>;
 
@@ -32,7 +33,11 @@ export async function announceOrderPaid(orderId: string, amountKobo: number) {
     }
 
     const [buyer, seller] = await Promise.all([person(admin, buyerId), person(admin, sellerId)]);
-    await notifyOrderPlaced({ title, amount: amountKobo / 100, buyer, seller });
+    await Promise.all([
+      notifyOrderPlaced({ title, amount: amountKobo / 100, buyer, seller }),
+      sendPush(buyerId, { title: "Payment received", body: `Despr8 is holding your payment for ${title} until the handover.`, url: "/orders" }),
+      sendPush(sellerId, { title: "You made a sale", body: `${title} was paid for. Arrange the meet-up.`, url: "/orders" }),
+    ]);
   } catch (err) {
     console.error("[email] announceOrderPaid failed:", err);
   }
