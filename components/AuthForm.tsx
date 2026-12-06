@@ -76,7 +76,7 @@ export default function AuthForm({
     <div className="dp-auth">
       <h1>{isSignup ? "Create your account" : "Welcome back"}</h1>
       <p className="dp-meta">
-        {isSignup ? "Buy and sell on campus. Meet in person, inspect, then pay." : "Sign in to your Despariat account."}
+        {isSignup ? "Buy and sell on campus. Meet in person, inspect, then pay." : "Sign in to your Despr8 account."}
       </p>
 
       <button type="button" className="dp-google" disabled aria-disabled="true">

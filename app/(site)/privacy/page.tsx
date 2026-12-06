@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "Privacy Policy – Despariat" };
+export const metadata: Metadata = { title: "Privacy Policy – Despr8" };
 
 export default function Privacy() {
   return (
@@ -10,7 +10,7 @@ export default function Privacy() {
       <p className="dp-meta">Effective date: 23 October 2026</p>
 
       <p>
-        This policy explains what personal data Despariat (“we”, “us”) collects, why, and the choices you have. We are
+        This policy explains what personal data Despr8 (“we”, “us”) collects, why, and the choices you have. We are
         the data controller: DESPR8, Nigeria. Contact: support@despr8.com.ng. We handle personal
         data in line with the Nigeria Data Protection Act 2023.
       </p>
@@ -36,7 +36,7 @@ export default function Privacy() {
 
       <h2>3. Google user data</h2>
       <p>
-        We use your Google account information only to sign you in and create your Despariat profile. We do not use
+        We use your Google account information only to sign you in and create your Despr8 profile. We do not use
         Google user data for advertising, and we do not transfer it to others except as needed to run the Service
         (for example, our hosting and database provider) or as required by law. Our use of information received from
         Google APIs follows the Google API Services User Data Policy, including its Limited Use requirements.
@@ -73,7 +73,7 @@ export default function Privacy() {
       </p>
 
       <h2>9. Children</h2>
-      <p>Despariat is for adults aged 18 and over. We do not knowingly collect data from children. If you believe a
+      <p>Despr8 is for adults aged 18 and over. We do not knowingly collect data from children. If you believe a
         child has given us data, contact us and we will delete it.</p>
 
       <h2>10. Cookies</h2>

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -37,7 +37,7 @@ export default function ComingSoon() {
     <main className={`dpc ${dela.variable} ${work.variable}`}>
       <div className="dpc-body">
         <span className="dpc-tag">Under construction</span>
-        <h1>Despariat is coming soon.</h1>
+        <h1>Despr8 is coming soon.</h1>
         <p className="dpc-sub">
           The student marketplace for Nigerian universities. Buy and sell on campus, safely.
         </p>

@@ -1,4 +1,4 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { sendEmail } from "@/lib/email/send";
 import { moderatorEmails } from "@/lib/email/recipients";
 
@@ -20,7 +20,7 @@ export async function GET(req: Request) {
   const direct = to
     ? await sendEmail({
         to,
-        subject: "Despariat email test",
+        subject: "Despr8 email test",
         html: "<p>If you can read this, Resend works.</p>",
       })
     : null;

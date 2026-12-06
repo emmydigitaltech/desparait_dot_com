@@ -6,7 +6,7 @@ export default function Footer() {
     <footer className="dp-footer">
       <div className="dp-fc">
         <div>
-          <h4>Despariat</h4>
+          <h4>Despr8</h4>
           <span style={{ opacity: 0.75 }}>The student marketplace.</span>
         </div>
         <div>
@@ -29,7 +29,7 @@ export default function Footer() {
       </div>
 
       <div className="dp-copy">
-        © <CurrentYear /> Despariat. Meet in public places and inspect items before paying.
+        © <CurrentYear /> Despr8. Meet in public places and inspect items before paying.
       </div>
     </footer>
   );

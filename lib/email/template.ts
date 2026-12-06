@@ -1,4 +1,4 @@
-﻿export const esc = (s: string) =>
+export const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 type Opts = {
@@ -31,7 +31,7 @@ export function emailLayout(o: Opts): string {
 <tr><td align="center" style="padding:32px 16px">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px">
     <tr><td align="center" style="padding-bottom:20px">
-      <img src="${site}/logo.png" alt="Despariat" width="56" height="56" style="display:block;border:0;border-radius:50%">
+      <img src="${site}/logo.png" alt="Despr8" width="56" height="56" style="display:block;border:0;border-radius:50%">
     </td></tr>
     <tr><td align="center" style="padding-bottom:20px;font:700 24px ${font};color:#222325">${esc(o.heading)}</td></tr>
     <tr><td style="border-top:1px solid #dadbdd;padding-top:20px"></td></tr>
@@ -46,8 +46,8 @@ export function emailLayout(o: Opts): string {
     }
     ${o.note ? `<tr><td style="padding-bottom:20px;font:13px/1.5 ${font};color:#74767e">${esc(o.note)}</td></tr>` : ""}
     <tr><td style="border-top:1px solid #dadbdd;padding-top:16px;font:12px/1.5 ${font};color:#74767e" align="center">
-      ${esc(o.footer ?? "You are receiving this because you are a moderator on Despariat.")}<br>
-      &copy; Despariat ${new Date().getFullYear()}
+      ${esc(o.footer ?? "You are receiving this because you are a moderator on Despr8.")}<br>
+      &copy; Despr8 ${new Date().getFullYear()}
     </td></tr>
   </table>
 </td></tr>

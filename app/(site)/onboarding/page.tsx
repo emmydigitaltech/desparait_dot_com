@@ -132,7 +132,7 @@ export default function OnboardingPage() {
               onChange={(e) => setMatric(e.target.value)}
             />
             <span className="dp-meta" style={{ fontWeight: 400 }}>
-              Private. Only you and the Despariat team can see it.
+              Private. Only you and the Despr8 team can see it.
             </span>
           </label>
 

@@ -47,9 +47,9 @@ export default async function Header() {
   return (
     <header className="dp-header">
       <div className="dp-top">
-        <Link href="/" className="dp-logo" aria-label="Despariat home">
+        <Link href="/" className="dp-logo" aria-label="Despr8 home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png" alt="Despariat" className="dp-logo-img" />
+          <img src="/logo.png" alt="Despr8" className="dp-logo-img" />
         </Link>
 
         <form action="/browse" className="dp-search" role="search">

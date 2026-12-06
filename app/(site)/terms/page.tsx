@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "Terms of Service – Despariat" };
+export const metadata: Metadata = { title: "Terms of Service – Despr8" };
 
 export default function Terms() {
   return (
@@ -10,14 +10,14 @@ export default function Terms() {
       <p className="dp-meta">Effective date: 23 October 2026</p>
 
       <p>
-        These terms govern your use of Despariat (the “Service”), a campus marketplace where students list, find and
+        These terms govern your use of Despr8 (the “Service”), a campus marketplace where students list, find and
         arrange to buy and sell items and services. The Service is operated by DESPR8 PLC, Nigeria
         (“we”, “us”). By signing in or using the Service you agree to these terms. If you do not agree, do not use it.
       </p>
 
-      <h2>1. What Despariat is</h2>
+      <h2>1. What Despr8 is</h2>
       <p>
-        Despariat is a platform that connects buyers and sellers. We are not a party to any sale, we do not own or
+        Despr8 is a platform that connects buyers and sellers. We are not a party to any sale, we do not own or
         inspect the items listed, and we do not process payments. Every transaction is arranged directly between the
         buyer and the seller, and payment is made in person.
       </p>

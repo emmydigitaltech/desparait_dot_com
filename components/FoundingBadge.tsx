@@ -1,7 +1,7 @@
 export default function FoundingBadge({ compact = false }: { compact?: boolean }) {
   return (
     <span
-      title="Founding seller: one of the first sellers on Despariat"
+      title="Founding seller: one of the first sellers on Despr8"
       style={{
         display: "inline-flex",
         alignItems: "center",

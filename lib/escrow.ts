@@ -70,7 +70,7 @@ export async function releaseOrder(orderId: string): Promise<{ ok: boolean; reas
     amountKobo: claimed.seller_share_kobo,
     recipient,
     reference,
-    reason: `Despariat: ${order.title}`.slice(0, 100),
+    reason: `Despr8: ${order.title}`.slice(0, 100),
   });
   if (!t.ok) return fail(t.message ?? "transfer failed");
   if (t.status === "otp") return fail("transfer needs OTP: turn off transfer confirmation");

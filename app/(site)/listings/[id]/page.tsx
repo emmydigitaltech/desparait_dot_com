@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
@@ -226,7 +226,7 @@ export default function ListingDetailPage() {
               <div className="dp-jj-protect">
                 <strong>&#128274; Buyer protection</strong>
                 <span>
-                  Pay through Despariat and your money is held until you confirm you have the item.
+                  Pay through Despr8 and your money is held until you confirm you have the item.
                 </span>
               </div>
             )}
@@ -280,7 +280,7 @@ export default function ListingDetailPage() {
             <ul className="dp-jj-tips">
               <li>Meet in a busy public place on campus.</li>
               <li>Inspect the item before you pay.</li>
-              <li>Pay only through Despariat checkout. Never send money to a seller&apos;s account.</li>
+              <li>Pay only through Despr8 checkout. Never send money to a seller&apos;s account.</li>
               <li>Only confirm receipt when the item is in your hands.</li>
             </ul>
             {canReport && (

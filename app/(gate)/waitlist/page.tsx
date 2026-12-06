@@ -54,7 +54,7 @@ function Form() {
   }
 
   function share() {
-    const text = `Sell your stuff to students on Despariat and get 500 free ad points. Join early: ${location.origin}/waitlist`;
+    const text = `Sell your stuff to students on Despr8 and get 500 free ad points. Join early: ${location.origin}/waitlist`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
   }
 
@@ -63,7 +63,7 @@ function Form() {
       <Countdown until={LAUNCH_AT} label="Marketplace opens in" className="dp-cd--top" />
 
       <header className="dpw-top">
-        <h1>Sell on Despariat first.</h1>
+        <h1>Sell on Despr8 first.</h1>
         <p>
           The student marketplace opens soon. Join the early sellers list and we&rsquo;ll help you set up your shop before launch day.
         </p>
@@ -80,7 +80,7 @@ function Form() {
         {done ? (
           <>
             <h2>You&rsquo;re on the list.</h2>
-            <p>We&rsquo;ll message you on WhatsApp the moment Despariat opens. Your 500 points will be waiting for you.</p>
+            <p>We&rsquo;ll message you on WhatsApp the moment Despr8 opens. Your 500 points will be waiting for you.</p>
             <button type="button" className="dpw-go" onClick={share}>Tell a friend who sells on campus</button>
           </>
         ) : (
@@ -124,7 +124,7 @@ function Form() {
 
               {err && <p className="dpw-err" role="alert">{err}</p>}
               <button className="dpw-go" disabled={busy}>{busy ? "Joining…" : "Join & claim 500 points"}</button>
-              <p className="dpw-fine">We&rsquo;ll only message you on WhatsApp about the Despariat launch. Points are added when your first listing goes live.</p>
+              <p className="dpw-fine">We&rsquo;ll only message you on WhatsApp about the Despr8 launch. Points are added when your first listing goes live.</p>
             </form>
           </>
         )}

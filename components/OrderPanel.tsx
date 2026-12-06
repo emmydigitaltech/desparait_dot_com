@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -21,7 +21,7 @@ const naira = (n: number) => `\u20a6${n.toLocaleString()}`;
 const LABEL: Record<Status, string> = {
   pending: "Waiting for inspection",
   inspected: "Ready to pay",
-  paid_claimed: "Paid, held by Despariat",
+  paid_claimed: "Paid, held by Despr8",
   completed: "Completed",
   cancelled: "Cancelled",
   disputed: "Problem reported",
@@ -233,7 +233,7 @@ export default function OrderPanel({
       {order.status === "inspected" && isBuyer && (
         <>
           <p>
-            Pay securely with your card or bank. Despariat holds your money until you confirm you have the item,
+            Pay securely with your card or bank. Despr8 holds your money until you confirm you have the item,
             so the seller is only paid after the handover.
           </p>
           <div className="dp-order-actions">
@@ -271,7 +271,7 @@ export default function OrderPanel({
             </div>
           )}
           <p>
-            Your payment of {naira(order.price)} is held safely by Despariat. Once you have the item, show the seller
+            Your payment of {naira(order.price)} is held safely by Despr8. Once you have the item, show the seller
             your code or tap the button below. If you do nothing, the money is released to the seller after{" "}
             {AUTO_RELEASE_DAYS} days unless you report a problem.
           </p>
@@ -291,7 +291,7 @@ export default function OrderPanel({
       {order.status === "paid_claimed" && !isBuyer && (
         <>
           <p>
-            The buyer has paid {naira(order.price)} and Despariat is holding it. Hand over the item, then ask the
+            The buyer has paid {naira(order.price)} and Despr8 is holding it. Hand over the item, then ask the
             buyer for their code and enter it below. That releases your payout.
           </p>
           <div className="dp-handover-enter">
@@ -319,7 +319,7 @@ export default function OrderPanel({
 
       {/* end states */}
       {order.status === "disputed" && (
-        <p>A problem was reported. The money stays held while the Despariat team reviews this order.</p>
+        <p>A problem was reported. The money stays held while the Despr8 team reviews this order.</p>
       )}
       {order.status === "completed" && (
         <>

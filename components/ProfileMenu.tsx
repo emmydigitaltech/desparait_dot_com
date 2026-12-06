@@ -65,6 +65,7 @@ export default function ProfileMenu({
           <Link href="/notifications" className="dp-menu-item" role="menuitem">Notifications</Link>
           <Link href="/dashboard/profile" className="dp-menu-item" role="menuitem">Edit profile</Link>
           <Link href="/settings/bank" className="dp-menu-item" role="menuitem">Payout account</Link>
+          <Link href="/settings" className="dp-menu-item" role="menuitem">Settings</Link>
           <Link href="/listings/new" className="dp-menu-item" role="menuitem">Sell something</Link>
           <Link href="/verify" className="dp-menu-item" role="menuitem">Get verified</Link>
           {isAdmin && (

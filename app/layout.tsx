@@ -4,7 +4,7 @@ import "./despariat.css";
 import { BusyProvider } from "@/components/BusyProvider";
 
 export const metadata: Metadata = {
-  title: "Despariat – Campus Marketplace",
+  title: "Despr8 – Campus Marketplace",
   description: "The student marketplace. Meet on campus. Inspect before you pay.",
 };
 

@@ -1,4 +1,4 @@
-﻿const API = "https://api.resend.com/emails";
+const API = "https://api.resend.com/emails";
 
 export type Mail = {
   to: string | string[];
@@ -32,7 +32,7 @@ export async function sendEmail(mail: Mail): Promise<{ ok: boolean }> {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            from: process.env.EMAIL_FROM ?? "Despariat <onboarding@resend.dev>",
+            from: process.env.EMAIL_FROM ?? "Despr8 <onboarding@resend.dev>",
             to: [to],
             subject: mail.subject,
             html: mail.html,

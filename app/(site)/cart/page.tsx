@@ -78,7 +78,7 @@ if (loading) return <Splash />;
             const seller = phones[sellerId];
             const sub = rows.reduce((s, r) => s + r.listings!.price, 0);
             const msg =
-              `Hi${seller?.name ? " " + seller.name : ""}, I'm interested in these on Despariat:\n` +
+              `Hi${seller?.name ? " " + seller.name : ""}, I'm interested in these on Despr8:\n` +
               rows.map((r) => `• ${r.listings!.title} (₦${r.listings!.price.toLocaleString()})`).join("\n");
             return (
               <section key={sellerId} className="dp-cart-group">

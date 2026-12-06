@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -103,7 +103,7 @@ export default function VerifyPage() {
         <h1>Get verified</h1>
         <p className="dp-vsub">
           Verified sellers get a blue tick, which builds trust with buyers. Your details and
-          documents are private and only reviewed by the Despariat team.
+          documents are private and only reviewed by the Despr8 team.
         </p>
 
         {isVerified ? (
