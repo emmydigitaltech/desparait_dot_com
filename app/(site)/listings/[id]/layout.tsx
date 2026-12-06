@@ -20,7 +20,7 @@ export async function generateMetadata({
 
     const title = `${l.title} - \u20A6${Number(l.price).toLocaleString("en-NG")} | Despr8`;
     const description = (l.description || "Student marketplace. Meet on campus. Inspect before you pay.").slice(0, 160);
-    const images = l.image_url ? [l.image_url] : undefined;
+    const images = l.image_url ? [`https://www.despr8.com.ng/api/og/${id}`] : undefined;
     return {
       title,
       description,

@@ -8,7 +8,7 @@ const GUARDED = ["/dashboard", "/listings/new", "/verify", "/onboarding", "/admi
 const SCHOOL_EXEMPT = ["/onboarding", "/login", "/signup", "/auth", "/api", "/terms", "/privacy", "/logout"];
 
 // Reachable by everyone while the site is locked ("/" is rewritten to /coming-soon)
-const GATE_OPEN = ["/waitlist", "/api/waitlist", "/api/gate", "/api/pay/webhook", "/api/hooks", "/api/cron", "/terms", "/privacy", "/coming-soon"];
+const GATE_OPEN = ["/waitlist", "/api/waitlist", "/api/gate", "/api/pay/webhook", "/api/hooks", "/api/og", "/api/cron", "/terms", "/privacy", "/coming-soon"];
 
 const matches = (path: string, list: string[]) =>
   list.some((p) => path === p || path.startsWith(p + "/"));
