@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { compressImage } from "@/lib/ui/compressImage";
 
 type Category = { slug: string; label: string; emoji: string | null };
 type Photo = { url: string; file?: File }; // file is set only for newly added photos
@@ -86,8 +87,16 @@ export default function EditListingForm({
   const set = (k: string) => (e: React.ChangeEvent<any>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
 
-  function addFiles(list: FileList | null) {
-    const picked = Array.from(list ?? []).filter((f) => f.type.startsWith("image/"));
+  async function addFiles(list: FileList | null) {
+    const raw = Array.from(list ?? []).filter((f) => f.type.startsWith("image/"));
+    const picked: File[] = [];
+    for (const f of raw) {
+      try {
+        picked.push(await compressImage(f));
+      } catch {
+        setError(`Could not shrink ${f.name} under 100KB. Try another photo.`);
+      }
+    }
     setPhotos((prev) =>
       [...prev, ...picked.map((file) => ({ url: URL.createObjectURL(file), file }))].slice(0, MAX_IMAGES)
     );
