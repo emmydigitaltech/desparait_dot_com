@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -47,6 +47,15 @@ export default function NewListingPage() {
     condition: "good",
   });
   const [tags, setTags] = useState<string[]>([]);
+  const [bundle, setBundle] = useState(false);
+  const [items, setItems] = useState<{ name: string; price: string }[]>([
+    { name: "", price: "" },
+    { name: "", price: "" },
+  ]);
+  const cleanItems = items
+    .map((i) => ({ name: i.name.trim(), price: Math.round(Number(i.price)) }))
+    .filter((i) => i.name && Number.isFinite(i.price) && i.price > 0);
+  const itemsTotal = cleanItems.reduce((s, i) => s + i.price, 0);
   const [files, setFiles] = useState<File[]>([]);
   const [compressing, setCompressing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -126,10 +135,13 @@ export default function NewListingPage() {
     e.preventDefault();
     setError("");
     if (left === 0) return setError(LIMIT_MSG);
+    if (bundle && cleanItems.length < 2) return setError("Add at least 2 items to your bundle, each with a price.");
+    if (bundle && Math.round(Number(form.price)) >= itemsTotal)
+      return setError("Your bundle price must be lower than the items total, so buyers see a saving.");
     if (files.length < MIN_IMAGES)
       return setError(`Add at least ${MIN_IMAGES} photos (you have ${files.length}).`);
 
-    const stock = Math.floor(Number(form.stock));
+    const stock = bundle ? 1 : Math.floor(Number(form.stock));
     if (!Number.isFinite(stock) || stock < 1 || stock > MAX_STOCK)
       return setError(`Enter how many are in stock (1 to ${MAX_STOCK}).`);
 
@@ -155,6 +167,9 @@ export default function NewListingPage() {
           stock,
           condition: form.condition,
           tags,
+          ...(bundle
+            ? { is_bundle: true, bundle_items: cleanItems, original_price: itemsTotal }
+            : {}),
           status: "pending", // the database forces this anyway
         })
         .select("id")
@@ -275,6 +290,46 @@ export default function NewListingPage() {
       <form onSubmit={submit} className="dp-sell-card">
         <h1>Sell something</h1>
 
+        <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14 }}>
+          <input type="checkbox" checked={bundle} onChange={(e) => setBundle(e.target.checked)} />
+          <span><b>Graduation bundle.</b> Leaving school? Sell a whole room in one listing.</span>
+        </label>
+        {bundle && (
+          <div style={{ border: "1px solid var(--dp-line)", borderRadius: 12, padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
+            <p className="dp-sell-hint">
+              List each item with its normal price. Then put one lower bundle price in the Price box below. Buyers see the saving.
+            </p>
+            {items.map((it, i) => (
+              <div key={i} style={{ display: "flex", gap: 8 }}>
+                <input
+                  placeholder="Item (e.g. Mattress)"
+                  value={it.name}
+                  onChange={(e) => setItems((p) => p.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))}
+                />
+                <input
+                  type="number"
+                  min="0"
+                  placeholder="Price"
+                  value={it.price}
+                  style={{ maxWidth: 110 }}
+                  onChange={(e) => setItems((p) => p.map((x, j) => (j === i ? { ...x, price: e.target.value } : x)))}
+                />
+                {items.length > 2 && (
+                  <button type="button" aria-label="Remove item" onClick={() => setItems((p) => p.filter((_, j) => j !== i))}>
+                    &times;
+                  </button>
+                )}
+              </div>
+            ))}
+            {items.length < 15 && (
+              <button type="button" onClick={() => setItems((p) => [...p, { name: "", price: "" }])}>
+                + Add item
+              </button>
+            )}
+            <p className="dp-sell-hint">Items total: &#8358;{itemsTotal.toLocaleString()}</p>
+          </div>
+        )}
+
         {left !== null && (
           <p className={left === 0 ? "dp-sell-error" : "dp-sell-hint"}>
             {left === 0
@@ -299,7 +354,7 @@ export default function NewListingPage() {
           required
           type="number"
           min="0"
-          placeholder={"Price in \u20a6"}
+          placeholder={bundle ? "Bundle price in \u20a6" : "Price in \u20a6"}
           value={form.price}
           onChange={set("price")}
         />

@@ -88,3 +88,13 @@ export function newMessageEmail(m: {
     ),
   };
 }
+export function savedSearchEmail(m: { title: string; price: number; search: string; listingId: string }) {
+  return {
+    subject: `New on Despr8: ${m.title}`,
+    html: layout(
+      `New match for "${m.search}"`,
+      `<p><b>${esc(m.title)}</b> - ${naira(m.price)}</p><p>A student on your campus just listed it. Items like this sell fast.</p><p style="font-size:12px;color:#888;">Manage your alerts under Saved searches in the site menu.</p>`,
+      { label: "View listing", href: `${SITE}/listings/${m.listingId}` }
+    ),
+  };
+}

@@ -6,13 +6,15 @@ import CategoryChips from "@/components/CategoryChips";
 import ListingGrid from "@/components/ListingGrid";
 import { Suspense } from "react";
 import Splash from "@/components/Splash";
+import Link from "next/link";
+import SaveSearchButton from "@/components/SaveSearchButton";
 
 async function Browse({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; cat?: string }>;
+  searchParams: Promise<{ q?: string; cat?: string; bundle?: string }>;
 }) {
-  const { q, cat } = await searchParams;
+  const { q, cat, bundle } = await searchParams;
 
   await connection(); // must come before any Supabase call (same as the home page)
 
@@ -25,6 +27,7 @@ async function Browse({
     .order("created_at", { ascending: false });
 
   if (cat) query = query.eq("category", cat);
+  if (bundle === "1") query = query.eq("is_bundle", true);
 
   if (q) {
     const words = q
@@ -51,9 +54,11 @@ async function Browse({
   return (
     <>
       <h1 className="dp-h2" style={{ marginTop: 8 }}>
-        {q ? `Results for “${q}”` : catBySlug(cat)?.label ?? "Browse all listings"}
+        {q ? `Results for “${q}”` : bundle === "1" ? "Graduation bundles" : catBySlug(cat)?.label ?? "Browse all listings"}
       </h1>
       <CategoryChips active={cat} q={q} />
+      <p style={{ margin: "8px 0" }}><Link href="/browse?bundle=1" className="dp-link">Graduation bundles</Link></p>
+      {(q || cat) && <SaveSearchButton q={q} cat={cat} />}
       <ListingGrid items={items} />
     </>
   );
@@ -62,7 +67,7 @@ async function Browse({
 export default function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; cat?: string }>;
+  searchParams: Promise<{ q?: string; cat?: string; bundle?: string }>;
 }) {
   return (
     <Suspense fallback={<Splash />}>

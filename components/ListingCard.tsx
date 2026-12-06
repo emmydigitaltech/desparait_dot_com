@@ -12,6 +12,7 @@ export type CardListing = {
   condition?: string | null;
   category: string | null;
   boosted_until?: string | null;
+  is_bundle?: boolean | null;
   rating_avg?: number | null;
   rating_count?: number | null;
   seller?: {
@@ -42,7 +43,7 @@ function Stars({ rating }: { rating: number }) {
 export default function ListingCard({ listing }: { listing: CardListing }) {
   const {
     id, title, price, original_price, image_url, condition,
-    seller, school, boosted_until, rating_avg, rating_count,
+    seller, school, boosted_until, rating_avg, rating_count, is_bundle,
   } = listing;
   const off =
     original_price && original_price > price
@@ -74,6 +75,7 @@ export default function ListingCard({ listing }: { listing: CardListing }) {
             {off > 0 && <s className="dp-lc-old">₦{original_price!.toLocaleString()}</s>}
           </p>
           <p className="dp-lc-title">{title}</p>
+          {is_bundle && <p className="dp-lc-meta" style={{ fontWeight: 700 }}>&#127891; Graduation bundle</p>}
           <p className="dp-lc-rate">
             <Stars rating={Number(rating_avg ?? 0)} />
             {Number(rating_count ?? 0) > 0 ? (

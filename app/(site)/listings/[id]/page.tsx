@@ -29,6 +29,8 @@ type Listing = {
   created_at: string;
   tags: string[] | null;
   stock: number | null;
+  is_bundle: boolean | null;
+  bundle_items: { name: string; price: number }[] | null;
   school: { name: string } | null;
 };
 
@@ -67,7 +69,7 @@ export default function ListingDetailPage() {
 
       const { data: l, error: lErr } = await supabase
         .from("listings")
-        .select("id, seller_id, title, description, price, original_price, category, image_url, condition, status, review_note, created_at, tags, stock, school:schools(name)")
+        .select("id, seller_id, title, description, price, original_price, category, image_url, condition, status, review_note, created_at, tags, stock, is_bundle, bundle_items, school:schools(name)")
         .eq("id", id)
         .maybeSingle();
 
@@ -172,6 +174,11 @@ export default function ListingDetailPage() {
 
           {/* title + details */}
           <section className="dp-jj-card">
+            {listing.is_bundle && (
+              <span style={{ display: "inline-block", marginBottom: 6, padding: "3px 10px", borderRadius: 999, background: "#0b3b33", color: "#fff", fontSize: 12, fontWeight: 700 }}>
+                &#127891; Graduation bundle
+              </span>
+            )}
             <h1 className="dp-jj-title">{listing.title}</h1>
             <p className="dp-jj-sub">
               {schoolName && <>&#128205; {schoolName} &middot; </>}Posted {posted}
@@ -189,6 +196,24 @@ export default function ListingDetailPage() {
               {schoolName && (<><dt>Campus</dt><dd>{schoolName}</dd></>)}
               {listing.stock != null && listing.status === "active" && (<><dt>In stock</dt><dd>{listing.stock}</dd></>)}
             </dl>
+
+            {listing.is_bundle && !!listing.bundle_items?.length && (
+              <>
+                <h2 className="dp-jj-h">Included in this bundle</h2>
+                <ul className="dp-jj-tips">
+                  {(listing.bundle_items ?? []).map((b, i) => (
+                    <li key={i}>
+                      {b.name} <span className="dp-listing-muted">(&#8358;{Number(b.price).toLocaleString()} on its own)</span>
+                    </li>
+                  ))}
+                </ul>
+                {listing.original_price && listing.original_price > listing.price && (
+                  <p className="dp-listing-muted">
+                    Bought separately: &#8358;{listing.original_price.toLocaleString()}. Bundle price: &#8358;{listing.price.toLocaleString()}. You save &#8358;{(listing.original_price - listing.price).toLocaleString()}.
+                  </p>
+                )}
+              </>
+            )}
 
             {listing.description && (
               <>

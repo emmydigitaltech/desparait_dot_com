@@ -63,6 +63,7 @@ export default function ProfileMenu({
           <Link href="/listings" className="dp-menu-item" role="menuitem">My listings</Link>
           <Link href="/messages" className="dp-menu-item" role="menuitem">Messages</Link>
           <Link href="/notifications" className="dp-menu-item" role="menuitem">Notifications</Link>
+          <Link href="/saved-searches" className="dp-menu-item" role="menuitem">Saved searches</Link>
           <Link href="/dashboard/profile" className="dp-menu-item" role="menuitem">Edit profile</Link>
           <Link href="/settings/bank" className="dp-menu-item" role="menuitem">Payout account</Link>
           <Link href="/settings" className="dp-menu-item" role="menuitem">Settings</Link>
