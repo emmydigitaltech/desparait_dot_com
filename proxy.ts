@@ -16,6 +16,15 @@ const matches = (path: string, list: string[]) =>
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
 
+  // Let link-preview crawlers read public listing pages even while the site is locked
+  const ua = request.headers.get("user-agent") ?? "";
+  if (
+    /^\/listings\/[0-9a-f-]{36}$/i.test(path) &&
+    /whatsapp|facebookexternalhit|facebot|twitterbot|telegrambot|slackbot|linkedinbot|discordbot|skypeuripreview/i.test(ua)
+  ) {
+    return NextResponse.next();
+  }
+
   // 0. Pre-launch lock
   if (!gateOff()) {
     const token = request.cookies.get(GATE_COOKIE)?.value;
