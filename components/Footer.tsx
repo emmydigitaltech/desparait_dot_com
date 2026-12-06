@@ -1,7 +1,8 @@
 import Link from "next/link";
 import CurrentYear from "./CurrentYear";
+import { SUPPORT_EMAIL as SUPPORT } from "@/lib/site";
 
-const SUPPORT = process.env.NEXT_PUBLIC_SUPPORT_EMAIL;
+
 
 export default function Footer() {
   return (
