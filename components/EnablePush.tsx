@@ -184,7 +184,7 @@ export default function EnablePush() {
           <button type="button" disabled={busy} onClick={turnOn} style={btn}>
             {busy ? "Working..." : "Turn on notifications"}
           </button>
-          {!installed && (
+          {!installed && installEvt && (
             <button type="button" disabled={busy} onClick={installAndTurnOn} style={ghost}>
               Install app and turn on notifications
             </button>
@@ -199,7 +199,7 @@ export default function EnablePush() {
             <button type="button" disabled={busy} onClick={test} style={btn}>Send me a test</button>
             <button type="button" disabled={busy} onClick={turnOff} style={ghost}>Turn off</button>
           </div>
-          {!installed && (
+          {!installed && installEvt && (
             <button type="button" disabled={busy} onClick={installAndTurnOn} style={ghost}>
               Install app on this phone
             </button>
