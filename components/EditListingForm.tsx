@@ -69,6 +69,16 @@ export default function EditListingForm({
     condition: listing.condition ?? "good",
   });
   const [tags, setTags] = useState<string[]>(listing.tags ?? []);
+  const isBundle = !!listing.is_bundle;
+  const [items, setItems] = useState<{ name: string; price: string }[]>(
+    Array.isArray(listing.bundle_items) && listing.bundle_items.length
+      ? listing.bundle_items.map((b: any) => ({ name: String(b.name ?? ""), price: String(b.price ?? "") }))
+      : [{ name: "", price: "" }, { name: "", price: "" }]
+  );
+  const cleanItems = items
+    .map((i) => ({ name: i.name.trim(), price: Math.round(Number(i.price)) }))
+    .filter((i) => i.name && Number.isFinite(i.price) && i.price > 0);
+  const itemsTotal = cleanItems.reduce((s, i) => s + i.price, 0);
   const [tagInput, setTagInput] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -114,7 +124,16 @@ export default function EditListingForm({
     const price = Math.round(Number(form.price));
     if (!Number.isFinite(price) || price < 0) return setError("Enter a valid price.");
 
-    const orig = form.original_price.trim() === "" ? null : Math.round(Number(form.original_price));
+    if (isBundle && cleanItems.length < 2)
+      return setError("Keep at least 2 items in your bundle, each with a price.");
+    if (isBundle && price >= itemsTotal)
+      return setError("Your bundle price must be lower than the items total, so buyers see a saving.");
+
+    const orig = isBundle
+      ? itemsTotal
+      : form.original_price.trim() === ""
+        ? null
+        : Math.round(Number(form.original_price));
     if (orig !== null && (!Number.isFinite(orig) || orig < price))
       return setError("Original price must be higher than the current price.");
 
@@ -167,6 +186,7 @@ export default function EditListingForm({
           description: form.description.trim(),
           price,
           original_price: orig, // CHANGE if column name differs
+          ...(isBundle ? { bundle_items: cleanItems } : {}),
           category: form.category,
           condition: form.condition,
           tags: mergeTags(tags, tagInput),
@@ -276,6 +296,43 @@ export default function EditListingForm({
           <div className="fv-card fe-fields">
             <h2 className="fv-h">Details</h2>
 
+            {isBundle && (
+              <div style={{ border: "1px solid var(--dp-line)", borderRadius: 12, padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
+                <strong>&#127891; Graduation bundle items</strong>
+                <p className="fv-mut fv-sm">
+                  List each item with its normal price. The Price box below is your lower bundle price.
+                </p>
+                {items.map((it, i) => (
+                  <div key={i} style={{ display: "flex", gap: 8 }}>
+                    <input
+                      placeholder="Item (e.g. Mattress)"
+                      value={it.name}
+                      onChange={(e) => setItems((p) => p.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))}
+                    />
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="Price"
+                      value={it.price}
+                      style={{ maxWidth: 110 }}
+                      onChange={(e) => setItems((p) => p.map((x, j) => (j === i ? { ...x, price: e.target.value } : x)))}
+                    />
+                    {items.length > 2 && (
+                      <button type="button" aria-label="Remove item" onClick={() => setItems((p) => p.filter((_, j) => j !== i))}>
+                        &times;
+                      </button>
+                    )}
+                  </div>
+                ))}
+                {items.length < 15 && (
+                  <button type="button" onClick={() => setItems((p) => [...p, { name: "", price: "" }])}>
+                    + Add item
+                  </button>
+                )}
+                <p className="fv-mut fv-sm">Items total: &#8358;{itemsTotal.toLocaleString()}</p>
+              </div>
+            )}
+
             <label className="fe-label">
               Title
               <input required value={form.title} onChange={set("title")} placeholder="e.g. Metal bed frame" />
@@ -294,7 +351,7 @@ export default function EditListingForm({
               </label>
               <label className="fe-label">
                 Original price (₦, optional)
-                <input type="number" min="0" value={form.original_price}
+                <input type="number" min="0" disabled={isBundle} value={form.original_price}
                   onChange={set("original_price")} placeholder="Shows a discount" />
               </label>
             </div>
