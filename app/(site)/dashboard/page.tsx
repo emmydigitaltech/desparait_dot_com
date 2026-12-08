@@ -1,4 +1,4 @@
-﻿import { Suspense } from 'react'
+import { Suspense } from 'react'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { connection } from 'next/server'
@@ -108,6 +108,11 @@ async function Dashboard() {
           <Link href="/points" className="fv-btn-o fv-full" style={{ marginTop: 12 }}>
             View &amp; redeem
           </Link>
+        </div>
+              <div className="fv-card">
+          <h2 className="fv-h">Campus giveaway</h2>
+          <p className="fv-mut">Every completed order earns you a ticket for the prize draw.</p>
+          <Link href="/giveaway" className="fv-btn-o fv-full" style={{ marginTop: 12 }}>See the prize</Link>
         </div>
       </aside>
 

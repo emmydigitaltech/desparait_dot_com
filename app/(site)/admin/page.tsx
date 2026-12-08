@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -123,6 +123,7 @@ export default function AdminPage() {
         )}
         {role === "super_admin" && <Link href="/admin/roles" className="underline">Admin roles</Link>}
         {role === "super_admin" && <Link href="/admin/blocklist" className="underline">Block list</Link>}
+        {role === "super_admin" && <Link href="/admin/giveaway" className="underline">Giveaway</Link>}
       </nav>
 
       {!isMod ? (
