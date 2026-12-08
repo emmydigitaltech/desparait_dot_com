@@ -4,7 +4,7 @@ export const SEO = {
   name: "Despr8",
   url: "https://www.despr8.com.ng",
   description:
-    "Despr8 is a student-to-student marketplace in Nigeria. Buy and sell bed frames, electronics, textbooks and graduation bundles safely on your campus, starting with AFIT Kaduna.",
+    "Despr8 is Nigeria's student marketplace. Buy and sell bed frames, electronics, textbooks and graduation bundles on campus, starting at AFIT Kaduna.",
 };
 
 export const rootMetadata: Metadata = {
