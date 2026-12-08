@@ -1764,3 +1764,13 @@ select option { background-color: var(--dp-soft) !important; color: var(--dp-fg)
 /* seo-perf-fixes */
 .dp-header-skeleton { min-height: 154px; }
 .dp-lc-off { color: #111; }
+
+/* ---------- buyer / seller switch in the profile menu ---------- */
+.dp-mode { display: flex; gap: 4px; padding: 4px; margin: 4px 0 6px; border: 1px solid var(--dp-line); border-radius: 999px; background: var(--dp-soft); }
+.dp-mode button, .dp-mode a {
+  flex: 1; text-align: center; padding: 6px 10px; border: 0; border-radius: 999px;
+  background: transparent; color: inherit; font: inherit; font-size: 13px; font-weight: 600;
+  cursor: pointer; text-decoration: none; white-space: nowrap;
+}
+.dp-mode button.is-on { background: #ffd814; color: #111; }
+.dp-nav a.dp-nav-final { color: var(--dp-accent); font-weight: 700; }
