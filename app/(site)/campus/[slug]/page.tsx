@@ -27,7 +27,7 @@ export default async function CampusPage({ params }: { params: Promise<{ slug: s
   if (!c) notFound();
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
+    <div className="mx-auto max-w-3xl px-4 py-10">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -63,6 +63,6 @@ export default async function CampusPage({ params }: { params: Promise<{ slug: s
         <Link href="/browse" className="rounded bg-black px-4 py-2 text-white">Browse listings</Link>
         <Link href="/browse?bundle=1" className="rounded border px-4 py-2">Graduation bundles</Link>
       </div>
-    </main>
+    </div>
   );
 }

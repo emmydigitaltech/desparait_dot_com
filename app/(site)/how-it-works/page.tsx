@@ -1,4 +1,12 @@
-export const metadata = { title: "How it works | Despr8" };
+import type { Metadata } from "next";
+import { Faq } from "@/components/Faq";
+
+export const metadata: Metadata = {
+  title: "How it works",
+  description:
+    "How Despr8 works: find items from students at your own university, meet on campus, inspect before you pay, and get answers to common questions.",
+  alternates: { canonical: "/how-it-works" },
+};
 
 const steps: [string, string][] = [
   ["1. Find it", "Browse listings from students at your own university. A blue tick means the seller's student ID and face were checked by the Despr8 team."],
@@ -19,6 +27,7 @@ export default function HowItWorks() {
             <p>{b}</p>
           </div>
         ))}
+        <Faq />
       </div>
     </main>
   );

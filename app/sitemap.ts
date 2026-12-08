@@ -4,7 +4,7 @@ import { SEO } from "@/lib/seo";
 import { gateOff } from "@/lib/gate-core";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const pages: MetadataRoute.Sitemap = ["", "/browse", "/campus/afit", "/how-it-works", "/safety", "/terms", "/privacy"].map((p) => ({
+  const pages: MetadataRoute.Sitemap = ["", "/browse", "/campus/afit", "/how-it-works", "/graduation-bundles", "/safety", "/terms", "/privacy"].map((p) => ({
     url: `${SEO.url}${p}`,
     changeFrequency: "daily",
     priority: p === "" ? 1 : 0.8,
