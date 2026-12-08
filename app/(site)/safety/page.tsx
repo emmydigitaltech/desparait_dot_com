@@ -1,4 +1,4 @@
-export const metadata = { title: "Safety tips | Despr8" };
+export const metadata = { alternates: { canonical: "/safety" }, title: "Safety tips | Despr8" };
 
 const tips = [
   "Meet in a busy, well-lit public place on campus, in daytime. Good spots are the library entrance, the main gate area or the cafeteria.",

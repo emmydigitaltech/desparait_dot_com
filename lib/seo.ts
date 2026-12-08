@@ -24,11 +24,9 @@ export const rootMetadata: Metadata = {
     "sell used items students",
     "graduation bundles Nigeria",
   ],
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: SEO.name,
-    url: SEO.url,
     title: "Despr8: Student Marketplace in Nigeria",
     description: SEO.description,
     locale: "en_NG",

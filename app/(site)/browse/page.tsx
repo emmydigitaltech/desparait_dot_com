@@ -9,6 +9,8 @@ import Splash from "@/components/Splash";
 import Link from "next/link";
 import SaveSearchButton from "@/components/SaveSearchButton";
 
+export const metadata = { alternates: { canonical: "/browse" } };
+
 async function Browse({
   searchParams,
 }: {

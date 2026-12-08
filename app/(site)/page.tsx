@@ -10,6 +10,8 @@ import CategoryChips from "@/components/CategoryChips";
 import ListingCard from "@/components/ListingCard";
 import ListingGrid from "@/components/ListingGrid";
 
+export const metadata = { alternates: { canonical: "/" } };
+
 async function HomeListings() {
   await connection(); // must come before any Supabase call
 

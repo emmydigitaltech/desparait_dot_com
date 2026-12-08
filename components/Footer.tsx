@@ -9,23 +9,23 @@ export default function Footer() {
     <footer className="dp-footer">
       <div className="dp-fc">
         <div>
-          <h4>Despr8</h4>
+          <h4 aria-level={2}>Despr8</h4>
           <span style={{ opacity: 0.75 }}>The student marketplace.</span>
         </div>
         <div>
-          <h4>Get started</h4>
+          <h4 aria-level={2}>Get started</h4>
           <Link href="/signup">Create account</Link>
           <Link href="/login">Sign in</Link>
           <Link href="/verify">Become a seller</Link>
         </div>
         <div>
-          <h4>Help</h4>
+          <h4 aria-level={2}>Help</h4>
           <Link href="/how-it-works">How it works</Link>
           <Link href="/safety">Safety tips</Link>
           {SUPPORT && <a href={`mailto:${SUPPORT}`}>Contact us</a>}
         </div>
         <div>
-          <h4>Legal</h4>
+          <h4 aria-level={2}>Legal</h4>
           <Link href="/terms">Terms</Link>
           <Link href="/privacy">Privacy</Link>
         </div>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "Privacy Policy – Despr8" };
+export const metadata: Metadata = { alternates: { canonical: "/privacy" }, title: "Privacy Policy – Despr8" };
 
 export default function Privacy() {
   return (

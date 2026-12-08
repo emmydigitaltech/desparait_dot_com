@@ -1760,3 +1760,7 @@ select option { background-color: var(--dp-soft); color: var(--dp-fg); }
 /* force themed selects, wins over page-level styles */
 select, select:focus { background-color: var(--dp-soft) !important; color: var(--dp-fg) !important; }
 select option { background-color: var(--dp-soft) !important; color: var(--dp-fg) !important; }
+
+/* seo-perf-fixes */
+.dp-header-skeleton { min-height: 154px; }
+.dp-lc-off { color: #111; }

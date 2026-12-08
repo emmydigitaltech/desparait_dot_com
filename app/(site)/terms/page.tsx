@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "Terms of Service – Despr8" };
+export const metadata: Metadata = { alternates: { canonical: "/terms" }, title: "Terms of Service – Despr8" };
 
 export default function Terms() {
   return (

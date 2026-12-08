@@ -40,7 +40,7 @@ function Stars({ rating }: { rating: number }) {
   );
 }
 
-export default function ListingCard({ listing }: { listing: CardListing }) {
+export default function ListingCard({ listing, priority = false }: { listing: CardListing; priority?: boolean }) {
   const {
     id, title, price, original_price, image_url, condition,
     seller, school, boosted_until, rating_avg, rating_count, is_bundle,
@@ -59,7 +59,7 @@ export default function ListingCard({ listing }: { listing: CardListing }) {
         <div className="dp-lc-img">
           {image_url ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={image_url} alt={title} loading="lazy" />
+            <img src={image_url} alt={title} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async" />
           ) : (
             <span className="dp-lc-noimg">No photo</span>
           )}
