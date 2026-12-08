@@ -2,21 +2,16 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./despariat.css";
 import { BusyProvider } from "@/components/BusyProvider";
+import { SiteJsonLd } from "@/components/SiteJsonLd";
+import { rootMetadata, rootViewport } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Despr8 – Campus Marketplace",
-  description: "The student marketplace. Meet on campus. Inspect before you pay.",
-};
+export const metadata = rootMetadata;
+export const viewport = rootViewport;
 
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  interactiveWidget: "resizes-content",
-};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en-NG" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -25,6 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="dp-body">
+        <SiteJsonLd/>
         <BusyProvider>{children}</BusyProvider>
       </body>
     </html>
