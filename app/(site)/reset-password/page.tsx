@@ -1,119 +1,115 @@
-"use client";
+﻿"use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
-export default function ResetPasswordPage() {
+type Phase = "checking" | "ready" | "invalid" | "done";
+
+export default function ResetPassword() {
   const supabase = createClient();
   const router = useRouter();
-  const started = useRef(false);
-
-  const [ready, setReady] = useState(false);
-  const [checked, setChecked] = useState(false);
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [err, setErr] = useState("");
+  const [phase, setPhase] = useState<Phase>("checking");
+  const [pw, setPw] = useState("");
+  const [pw2, setPw2] = useState("");
+  const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
 
   useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-
-    // Hash-token flow: the client reads the URL hash and fires PASSWORD_RECOVERY.
-    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "PASSWORD_RECOVERY" || (event === "SIGNED_IN" && session)) {
-        setReady(true);
-        setChecked(true);
-      }
-    });
-
-    // PKCE flow: the link carries ?code=...
-    const code = new URLSearchParams(window.location.search).get("code");
-    if (code) {
-      supabase.auth.exchangeCodeForSession(code).then(({ error }) => {
-        if (error) setErr(error.message);
-        else setReady(true);
-        setChecked(true);
-      });
-    } else {
-      supabase.auth.getSession().then(({ data }) => {
-        if (data.session) setReady(true);
-      });
-    }
-
-    const t = setTimeout(() => setChecked(true), 2500);
-    return () => {
-      clearTimeout(t);
-      sub.subscription.unsubscribe();
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setErr("");
-    if (password.length < 8) return setErr("Password must be at least 8 characters.");
-    if (password !== confirm) return setErr("Passwords do not match.");
-
-    setBusy(true);
-    const { error } = await supabase.auth.updateUser({ password });
-    if (error) {
-      setErr(error.message);
-      setBusy(false);
+    const url = new URL(window.location.href);
+    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const hasCode = url.searchParams.has("code") || hash.get("type") === "recovery";
+    const urlError = url.searchParams.get("error_description") || hash.get("error_description");
+    if (urlError || !hasCode) {
+      setPhase("invalid");
       return;
     }
-    await supabase.auth.signOut();
-    setDone(true);
-    setTimeout(() => router.replace("/login"), 2000);
+
+    // the client library exchanges the link's code for a short recovery session by itself
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") setPhase("ready");
+    });
+    const t = setTimeout(async () => {
+      const { data } = await supabase.auth.getSession();
+      setPhase((p) => (p === "checking" ? (data.session ? "ready" : "invalid") : p));
+    }, 2500);
+    return () => { sub.subscription.unsubscribe(); clearTimeout(t); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (pw.length < 8) return setErr("Use at least 8 characters.");
+    if (pw !== pw2) return setErr("The two passwords do not match.");
+    setBusy(true);
+    setErr(null);
+    const { error } = await supabase.auth.updateUser({ password: pw });
+    if (error) {
+      setBusy(false);
+      return setErr(error.message);
+    }
+    // sign out every other device that was using the old password
+    await supabase.auth.signOut({ scope: "others" });
+    setBusy(false);
+    setPhase("done");
+    setTimeout(() => router.push("/dashboard"), 1500);
   }
 
   return (
-    <div className="dp-auth">
-      <h1>Set a new password</h1>
+    <main style={{ maxWidth: 420, margin: "40px auto", padding: 16 }}>
+      <div className="dp-panel">
+        <h1 className="dp-h2" style={{ marginTop: 0 }}>Choose a new password</h1>
 
-      {done ? (
-        <p className="dp-ok">Password updated. Redirecting to sign in...</p>
-      ) : ready ? (
-        <form className="dp-form" onSubmit={onSubmit} style={{ marginTop: 16 }}>
-          <label>
-            New password
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="new-password"
-              required
-            />
-          </label>
-          <label>
-            Confirm password
-            <input
-              type="password"
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
-              autoComplete="new-password"
-              required
-            />
-          </label>
-          {err && <p className="dp-err">{err}</p>}
-          <button className="dp-btn" type="submit" disabled={busy}>
-            {busy ? "Saving..." : "Update password"}
-          </button>
-        </form>
-      ) : checked ? (
-        <>
-          <p className="dp-err" style={{ marginTop: 12 }}>
-            {err || "This reset link is invalid or has expired."}
-          </p>
-          <p style={{ marginTop: 12 }}>
-            <a href="/login">Back to sign in</a>
-          </p>
-        </>
-      ) : (
-        <p className="dp-ok">Checking your link...</p>
-      )}
-    </div>
+        {phase === "checking" && <p className="dp-mut">Checking your link...</p>}
+
+        {phase === "invalid" && (
+          <>
+            <p>
+              This reset link is invalid or has expired. Links work once and for a short time, and must be opened in
+              the same browser where you asked for them.
+            </p>
+            <Link href="/forgot-password" className="dp-btn">Get a new link</Link>
+          </>
+        )}
+
+        {phase === "ready" && (
+          <form onSubmit={submit} className="dp-form">
+            <label>
+              New password
+              <input
+                type={show ? "text" : "password"}
+                autoComplete="new-password"
+                value={pw}
+                onChange={(e) => setPw(e.target.value)}
+                minLength={8}
+                required
+              />
+            </label>
+            <label>
+              Confirm new password
+              <input
+                type={show ? "text" : "password"}
+                autoComplete="new-password"
+                value={pw2}
+                onChange={(e) => setPw2(e.target.value)}
+                minLength={8}
+                required
+              />
+            </label>
+            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14 }}>
+              <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} style={{ width: 16, height: 16 }} />
+              Show passwords
+            </label>
+            {err && <p className="dp-err" role="alert">{err}</p>}
+            <button type="submit" className="dp-btn" disabled={busy}>
+              {busy ? "Saving..." : "Save new password"}
+            </button>
+          </form>
+        )}
+
+        {phase === "done" && <p>&#9989; Password changed. Taking you to your dashboard...</p>}
+      </div>
+    </main>
   );
 }
