@@ -136,6 +136,11 @@ export default function AuthForm({
           </div>
         </label>
         {isSignup && <span className="dp-meta">At least 8 characters.</span>}
+        {!isSignup && (
+          <p className="dp-meta" style={{ margin: 0, textAlign: "right" }}>
+            <Link href="/forgot-password">Forgot password?</Link>
+          </p>
+        )}
         {err && <p className="dp-err" role="alert">{err}</p>}
         <button type="submit" className="dp-btn" disabled={busy}>
           {busy ? "Please wait…" : isSignup ? "Create account" : "Sign in"}
