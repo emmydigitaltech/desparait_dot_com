@@ -1774,3 +1774,23 @@ select option { background-color: var(--dp-soft) !important; color: var(--dp-fg)
 }
 .dp-mode button.is-on { background: #ffd814; color: #111; }
 .dp-nav a.dp-nav-final { color: var(--dp-accent); font-weight: 700; }
+
+/* ---------- minimal profile menu (Fiverr style) ---------- */
+.dp-menu-list.dp-mm { min-width: 230px; width: 230px; padding: 10px; }
+.dp-mm-name { font-weight: 700; font-size: 15px; padding: 4px 8px 10px; line-height: 1.3; }
+.dp-mm .dp-mode { margin: 0 0 4px; }
+.dp-mm-sec { padding: 6px 0; border-top: 1px solid var(--dp-line); margin-top: 6px; }
+.dp-mm-sec:first-of-type { margin-top: 6px; }
+.dp-mm .dp-menu-item {
+  display: block; width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px;
+  font-size: 14px; font-weight: 500; text-align: left; background: transparent; border: 0;
+  color: inherit; text-decoration: none; cursor: pointer; font-family: inherit;
+}
+.dp-mm .dp-menu-item:hover { background: var(--dp-soft); }
+.dp-mm-toggle { display: flex !important; justify-content: space-between; align-items: center; }
+.dp-mm-chev { font-size: 11px; opacity: .6; transition: transform .15s; }
+.dp-mm-chev.is-open { transform: rotate(180deg); }
+.dp-mm-sub { padding-left: 8px; margin-left: 10px; border-left: 2px solid var(--dp-line); }
+.dp-mm-sub .dp-menu-item { font-size: 13px; opacity: .9; }
+.dp-mm .dp-logout { background: transparent !important; color: inherit !important; opacity: .75; }
+.dp-mm .dp-logout:hover { background: var(--dp-soft) !important; opacity: 1; }
