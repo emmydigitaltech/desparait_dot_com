@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -33,7 +33,7 @@ export default function SellerReviews({
 
   const load = useCallback(async () => {
     const supabase = createClient();
-    const [{ data: rows }, { data: auth }, { data: lst }] = await Promise.all([
+    const [{ data: rows }, { data: auth }, { data: canReviewListing }] = await Promise.all([
       supabase
         .from('seller_reviews')
         .select('id, rating, comment, created_at, reviewer_id, listing_id')
@@ -41,13 +41,13 @@ export default function SellerReviews({
         .order('created_at', { ascending: false })
         .limit(50),
       supabase.auth.getUser(),
-      supabase.from('listings').select('status, sold_to').eq('id', listingId).maybeSingle(),
+      supabase.rpc('can_review_listing', { p_listing_id: listingId }),
     ]);
     const list = (rows ?? []) as Review[];
     setReviews(list);
     const uid = auth.user?.id ?? null;
     setUserId(uid);
-    setEligible(!!uid && lst?.status === 'sold' && lst?.sold_to === uid);
+    setEligible(!!uid && canReviewListing === true);
 
     const ids = [...new Set(list.map((r) => r.reviewer_id))];
     if (ids.length) {
@@ -92,7 +92,7 @@ export default function SellerReviews({
         error.code === '23505'
           ? 'You already reviewed this listing.'
           : error.code === '42501'
-          ? 'Only the buyer the seller confirmed can review.'
+          ? 'Only a buyer with a completed order can review this listing.'
           : error.message
       );
       return;
@@ -102,7 +102,7 @@ export default function SellerReviews({
   }
 
   return (
-    <section className="dp-panel" style={{ marginTop: 24 }}>
+    <section id="reviews" className="dp-panel" style={{ marginTop: 24 }}>
       <h2 className="font-medium">
         Seller reviews{' '}
         {reviews.length > 0 && (
@@ -132,7 +132,7 @@ export default function SellerReviews({
 
       {canReview && (
         <form onSubmit={submit} style={{ marginTop: 16, display: 'grid', gap: 8 }}>
-          <p style={{ fontSize: 14 }}>The seller confirmed you bought this. How was the deal?</p>
+          <p style={{ fontSize: 14 }}>Your order is complete. How was the deal?</p>
           <div role="radiogroup" aria-label="Rating" style={{ fontSize: 24 }}>
             {[1, 2, 3, 4, 5].map((n) => (
               <button
@@ -163,7 +163,7 @@ export default function SellerReviews({
 
       {!canReview && !isSeller && !alreadyReviewed && (
         <p className="dp-mut" style={{ fontSize: 14, marginTop: 12 }}>
-          Only the buyer the seller confirms can review this listing.
+          Only buyers with a completed order can review this listing.
         </p>
       )}
     </section>

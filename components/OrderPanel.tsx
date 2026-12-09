@@ -325,7 +325,7 @@ export default function OrderPanel({
         <>
           <p>&#9989; Order complete.{!isBuyer ? " Your payout is on its way to your bank account." : ""}</p>
           {isBuyer && order.listing_id && (
-            <Link href={`/listings/${order.listing_id}`} className="dp-btn-o" style={{ alignSelf: "flex-start" }}>
+            <Link href={`/listings/${order.listing_id}#reviews`} className="dp-btn-o" style={{ alignSelf: "flex-start" }}>
               Rate this seller
             </Link>
           )}
