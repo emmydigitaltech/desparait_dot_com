@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -61,7 +61,12 @@ export default function SellerReviews({
     }
   }, [sellerId, listingId]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load().then(() => {
+      if (window.location.hash === '#reviews')
+        setTimeout(() => document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth' }), 150);
+    });
+  }, [load]);
 
   const avg = reviews.length
     ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length

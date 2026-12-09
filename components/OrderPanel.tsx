@@ -1,7 +1,6 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { AUTO_RELEASE_DAYS } from "@/lib/escrow-config";
 
@@ -21,7 +20,7 @@ const naira = (n: number) => `\u20a6${n.toLocaleString()}`;
 const LABEL: Record<Status, string> = {
   pending: "Waiting for inspection",
   inspected: "Ready to pay",
-  paid_claimed: "Paid, held by Despr8",
+  paid_claimed: "Paid, held by Despariat",
   completed: "Completed",
   cancelled: "Cancelled",
   disputed: "Problem reported",
@@ -48,6 +47,10 @@ export default function OrderPanel({
   const [codeInput, setCodeInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [canRebuy, setCanRebuy] = useState(false);
+  const [reviewed, setReviewed] = useState(false);
+  const [rating, setRating] = useState(0);
+  const [comment, setComment] = useState("");
   const expRef = useRef(0);
 
   const loadOrder = useCallback(async () => {
@@ -66,7 +69,28 @@ export default function OrderPanel({
     } else {
       setPay(null);
     }
-  }, [conversationId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    // after completion: can the buyer order again, and have they already reviewed?
+    if (o && o.status === "completed" && o.listing_id) {
+      const { data: l } = await supabase
+        .from("listings")
+        .select("stock, status")
+        .eq("id", o.listing_id)
+        .maybeSingle();
+      setCanRebuy(!!l && l.status === "active" && (l.stock ?? 0) > 0);
+      if (me === o.buyer_id) {
+        const { data: rv } = await supabase
+          .from("seller_reviews")
+          .select("id")
+          .eq("listing_id", o.listing_id)
+          .eq("reviewer_id", me)
+          .limit(1);
+        setReviewed((rv ?? []).length > 0);
+      }
+    } else {
+      setCanRebuy(false);
+    }
+  }, [conversationId, me]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     loadOrder();
@@ -127,7 +151,11 @@ export default function OrderPanel({
   const advance = (action: string, confirmText?: string) =>
     order && run(() => supabase.rpc("advance_order", { p_order_id: order.id, p_action: action }), confirmText);
 
-  const buy = () => run(() => supabase.rpc("create_order", { p_conversation_id: conversationId }));
+  const buy = () => {
+    setRating(0);
+    setComment("");
+    return run(() => supabase.rpc("create_order", { p_conversation_id: conversationId }));
+  };
 
   async function startPayment() {
     if (!order) return;
@@ -167,9 +195,31 @@ export default function OrderPanel({
     await loadOrder();
   }
 
+  async function postReview() {
+    if (!order || !order.listing_id) return;
+    if (rating < 1) return setErr("Pick a star rating.");
+    setBusy(true);
+    setErr(null);
+    const { error } = await supabase.from("seller_reviews").insert({
+      seller_id: order.seller_id,
+      reviewer_id: me,
+      listing_id: order.listing_id,
+      rating,
+      comment: comment.trim() || null,
+    });
+    setBusy(false);
+    if (error) {
+      if (error.code === "23505") setReviewed(true);
+      else if (error.code === "42501") setErr("You cannot review this order right now. Contact support if this keeps happening.");
+      else setErr(error.message);
+      return;
+    }
+    setReviewed(true);
+  }
+
   const open = order && ["pending", "inspected", "paid_claimed", "disputed"].includes(order.status);
 
-  // no open order: buyer can start one
+  // no open order and the last one is not completed: buyer can start one
   if (!open && order?.status !== "completed") {
     if (!isBuyer) return null;
     return (
@@ -233,7 +283,7 @@ export default function OrderPanel({
       {order.status === "inspected" && isBuyer && (
         <>
           <p>
-            Pay securely with your card or bank. Despr8 holds your money until you confirm you have the item,
+            Pay securely with your card or bank. Despariat holds your money until you confirm you have the item,
             so the seller is only paid after the handover.
           </p>
           <div className="dp-order-actions">
@@ -271,7 +321,7 @@ export default function OrderPanel({
             </div>
           )}
           <p>
-            Your payment of {naira(order.price)} is held safely by Despr8. Once you have the item, show the seller
+            Your payment of {naira(order.price)} is held safely by Despariat. Once you have the item, show the seller
             your code or tap the button below. If you do nothing, the money is released to the seller after{" "}
             {AUTO_RELEASE_DAYS} days unless you report a problem.
           </p>
@@ -291,7 +341,7 @@ export default function OrderPanel({
       {order.status === "paid_claimed" && !isBuyer && (
         <>
           <p>
-            The buyer has paid {naira(order.price)} and Despr8 is holding it. Hand over the item, then ask the
+            The buyer has paid {naira(order.price)} and Despariat is holding it. Hand over the item, then ask the
             buyer for their code and enter it below. That releases your payout.
           </p>
           <div className="dp-handover-enter">
@@ -319,15 +369,52 @@ export default function OrderPanel({
 
       {/* end states */}
       {order.status === "disputed" && (
-        <p>A problem was reported. The money stays held while the Despr8 team reviews this order.</p>
+        <p>A problem was reported. The money stays held while the Despariat team reviews this order.</p>
       )}
+
       {order.status === "completed" && (
         <>
           <p>&#9989; Order complete.{!isBuyer ? " Your payout is on its way to your bank account." : ""}</p>
-          {isBuyer && order.listing_id && (
-            <Link href={`/listings/${order.listing_id}#reviews`} className="dp-btn-o" style={{ alignSelf: "flex-start" }}>
-              Rate this seller
-            </Link>
+
+          {isBuyer && order.listing_id && !reviewed && (
+            <div style={{ display: "grid", gap: 8, marginTop: 8 }}>
+              <strong style={{ fontSize: 14 }}>How was the deal?</strong>
+              <div role="radiogroup" aria-label="Rating" style={{ fontSize: 26 }}>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    role="radio"
+                    aria-checked={rating === n}
+                    aria-label={`${n} star${n > 1 ? "s" : ""}`}
+                    onClick={() => setRating(n)}
+                    style={{ background: "none", border: 0, cursor: "pointer", color: "var(--dp-fg)", padding: "0 2px" }}
+                  >
+                    {n <= rating ? "\u2605" : "\u2606"}
+                  </button>
+                ))}
+              </div>
+              <textarea
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
+                maxLength={500}
+                rows={2}
+                placeholder="Comment (optional)"
+                style={{ border: "1px solid var(--dp-line)", background: "var(--dp-bg)", color: "var(--dp-fg)", borderRadius: 8, padding: "8px 10px", font: "inherit" }}
+              />
+              <button type="button" className="dp-btn" style={{ justifySelf: "start" }} disabled={busy} onClick={postReview}>
+                {busy ? "Posting..." : "Post review"}
+              </button>
+            </div>
+          )}
+          {isBuyer && reviewed && <p className="dp-meta">Thanks, your review is posted.</p>}
+
+          {isBuyer && canRebuy && (
+            <div className="dp-order-actions" style={{ marginTop: 10 }}>
+              <button type="button" className="dp-btn-o" disabled={busy} onClick={buy}>
+                {busy ? "Starting..." : `Buy again \u00b7 ${naira(listingPrice)}`}
+              </button>
+            </div>
           )}
         </>
       )}
